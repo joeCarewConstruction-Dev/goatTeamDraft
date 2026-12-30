@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Download the public source files into .cache/. About 400 MB with the season lines.
+set -euo pipefail
+cd "$(dirname "$0")/.."; mkdir -p .cache; cd .cache
+LAST=2026
+NFL=https://github.com/nflverse/nflverse-data/releases/download
+LIST=$(mktemp); get() { printf 'url = "%s"\noutput = "%s"\n' "$1" "$2" >> "$LIST"; }
+for y in $(seq 1966 $LAST); do get "$NFL/rosters/roster_$y.csv" "r$y.csv"; done
+for y in $(seq 1999 $LAST); do get "$NFL/stats_player/stats_player_reg_$y.csv" "s$y.csv"; done
+for y in $(seq 2012 $LAST); do get "$NFL/snap_counts/snap_counts_$y.csv" "n$y.csv"; done
+for y in $(seq 2024 $LAST); do get "$NFL/stats_player/stats_player_week_$y.csv" "w$y.csv"; done
+get "$NFL/draft_picks/draft_picks.csv" draft_picks.csv
+get https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv games.csv
+get https://raw.githubusercontent.com/ColeBallard/nfl-data/main/historical-game-stats.csv teamgames.csv
+curl -fsSL --retry 3 --parallel --parallel-max 8 -K "$LIST"; rm "$LIST"
+# season lines for quarterbacks, backs and receivers
+for r in NFL-Jim-Trivia-Data nfl-jim-trivia-final; do
+  [ -d "$r" ] || git clone -q --depth 1 "https://github.com/ZaBrisket/$r"
+done
+cd ..; python3 data/skill_lines.py

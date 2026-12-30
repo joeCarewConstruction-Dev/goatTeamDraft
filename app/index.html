@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GOAT team draft</title>
+<meta name="claude:search" content="A football draft game. You pick a five or ten year interval, the page spins a random NFL team and era, and you take one player or a whole line from that roster until fourteen positions are filled. It then projects the team's record against this season's NFL. Dark green field with jersey lettering; an all-time team builder or roster spinner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--turf:#12432b;--turf2:#164d32;--deep:#0a2a1b;--ink:#f4f1e6;--dim:#b9cdbd;--flag:#ffd23c;--line:rgba(244,241,230,.75);--card:#f4f1e6;--cardink:#14231a;--cardim:#55645a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:Graduate,Rockwell,serif;font-weight:400;line-height:1.05}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:9px 16px;border:0;border-radius:6px;cursor:pointer;background:var(--flag);color:#1c1a08}
+button:hover{filter:brightness(1.08)}button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}button:disabled{opacity:.45;cursor:default;filter:none}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px max(16px,calc((100vw - 1240px)/2));background:var(--deep)}
+header h1{font-size:24px;margin-right:auto}header button{min-height:44px;padding:8px 12px;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+#play{padding:0 16px 28px}
+/* the field */
+#field{position:relative;padding:18px 14px 22px;background:repeating-linear-gradient(180deg,var(--turf) 0 64px,var(--turf2) 64px 128px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;align-content:space-between}
+#field:before,#field:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--line);left:4px}#field:after{left:auto;right:4px}
+.los{grid-column:1/-1;height:3px;background:var(--flag);margin:2px 0}
+.slot{grid-column:span 2;min-height:66px;border-radius:7px;padding:7px 9px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:inset 0 0 0 2px rgba(244,241,230,.4);color:var(--dim);font-size:14px;line-height:1.2}
+.slot b{font:700 19px/1.1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.slot.wide{grid-column:2/6}
+.slot.on{background:var(--c1);color:var(--ct);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 -5px 0 var(--c2)}.slot.on b{color:var(--ct)}.slot.on span{opacity:.92}.slot i{font-style:normal}
+/* start */
+#start{padding:20px 0 0;display:grid;gap:22px}
+#start h2{font-size:clamp(32px,6vw,50px);max-width:13ch}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative;flex:1 1 100px;max-width:220px}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;padding:11px 14px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(244,241,230,.4);font-weight:600;min-height:66px}
+.opts small{display:block;font:400 14px/1.3 Barlow,sans-serif;color:var(--dim)}
+.opts input:checked+span{background:var(--card);color:var(--cardink);box-shadow:none}.opts input:checked+span small{color:var(--cardim)}
+.opts input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}.opts input:disabled+span{opacity:.5}
+/* the spin */
+#wheel{background:var(--c1,#222);color:var(--ct,#fff);border-radius:0 0 12px 12px;padding:20px 20px 22px;box-shadow:inset 0 -9px 0 var(--c2,#555);display:grid;gap:6px;min-height:150px;align-content:center}
+#wheel h2{font-size:clamp(28px,5vw,46px)}#wheel .era{font-size:clamp(28px,5vw,46px)}#wheel p{font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 4px}.bar p{margin-right:auto;font-weight:600}
+.group h3{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:18px 0 6px}
+.man{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);color:var(--cardink);padding:9px 10px 9px 12px;border-radius:7px;margin-bottom:6px}
+.man .r{font:400 25px/1 Graduate,serif}.man b{font-size:17px;line-height:1.2}.man small{display:block;font-size:14px;line-height:1.35;color:var(--cardim)}
+.man .go{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.man button{background:var(--cardink);color:#fff;padding:8px 13px}
+.norate .man{grid-template-columns:minmax(0,1fr) auto}.norate .r{display:none}
+@media(max-width:430px){.man.two .go{grid-column:1/-1;justify-content:stretch}.man.two .go button{flex:1}}
+/* result */
+#end{padding-top:18px;display:grid;gap:26px}
+#end .rec{font-size:clamp(84px,17vw,168px);line-height:.9;color:var(--flag);letter-spacing:-.02em}
+#end h2{font-size:26px;margin-bottom:12px}
+#end .lede{font-size:19px;max-width:56ch}
+.bars{display:grid;gap:7px}.pr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px;line-height:1.25}
+.pr small{display:block;color:var(--dim);font-size:14px}.track{position:relative;height:18px;background:rgba(244,241,230,.12)}.track i{position:absolute;top:0;bottom:0;background:var(--flag)}.track i.neg{background:#ff8d6b}.track:after{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;width:2px;background:var(--line)}
+.pr em{font-style:normal;font-weight:600;text-align:right}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 18px;font-size:15px}
+.gm{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid rgba(244,241,230,.18)}.gm b{color:var(--flag)}.gm.l b{color:#ff8d6b}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(--dim)}summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}details p{max-width:72ch;margin-bottom:10px}details a{color:var(--ink)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px;gap:0 28px;padding:0 16px}#play{padding:0 0 32px}#field{position:sticky;top:0;height:min(100vh,760px);align-self:start;order:2;padding:22px 18px}}
+@media(max-width:899px){body.drafting #field,body.starting #field{order:2}body.drafting #field{order:-1;gap:5px;padding:9px 11px}body.drafting .slot{min-height:42px;padding:3px 5px;font-size:13px}body.drafting .slot .long,body.drafting .slot i{display:none}body.drafting .slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.drafting .slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wheel{margin:0 -16px;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(1.12)}}}
+</style>
+</head>
+<body class="starting">
+<header><h1>GOAT team draft</h1><button class="quiet" id="undo" hidden>Undo last pick</button><button class="quiet" id="again" hidden>Start over</button></header>
+<main>
+<div id="play">
+  <section id="start">
+    <h2>Build a team from any era</h2>
+    <p>Each spin lands on one NFL team in one era. Take one player, or a whole line, and fill all 14 positions. Players count at the level they played for that team in those years.</p>
+    <fieldset><legend>Sport</legend><div class="opts">
+      <label><input type="radio" name="sport" id="sport-football" checked><span>Football<small>NFL, 1980 to today</small></span></label>
+      <label><input type="radio" name="sport" id="sport-basketball" disabled><span>Basketball<small>Not built yet</small></span></label>
+      <label><input type="radio" name="sport" id="sport-baseball" disabled><span>Baseball<small>Not built yet</small></span></label>
+    </div></fieldset>
+    <fieldset><legend>Roster interval</legend><div class="opts">
+      <label><input type="radio" name="span" id="span-10" value="10" checked><span>10 years<small>Such as the 1980s</small></span></label>
+      <label><input type="radio" name="span" id="span-5" value="5"><span>5 years<small>Such as 1985–89</small></span></label>
+    </div></fieldset>
+    <div><button id="go" disabled>Loading rosters</button></div>
+    <p id="best" hidden></p>
+  </section>
+  <section id="draft" hidden>
+    <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p></div>
+    <div id="list"><div class="bar"><p id="left"></p><button class="quiet" id="rate" aria-pressed="false">Hide ratings</button></div><div id="men"></div></div>
+  </section>
+  <section id="end" hidden></section>
+  <p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+</div>
+<section id="field" aria-label="Your lineup"></section>
+</main>
+<details id="about"><summary>How the ratings and the record work</summary><div id="how"></div></details>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), E = window.Engine;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const COL = { ARI:['#97233f','#000000'], ATL:['#a71930','#000000'], BAL:['#241773','#9e7c0c'], BUF:['#00338d','#c60c30'], CAR:['#0085ca','#101820'], CHI:['#0b162a','#c83803'], CIN:['#fb4f14','#000000'], CLE:['#311d00','#ff3c00'], DAL:['#003594','#a5acaf'], DEN:['#fb4f14','#002244'], DET:['#0076b6','#b0b7bc'], GB:['#203731','#ffb612'], HOU:['#03202f','#a71930'], IND:['#002c5f','#a2aaad'], JAX:['#006778','#d7a22a'], KC:['#e31837','#ffb81c'], LAC:['#0080c6','#ffc20e'], LAR:['#003594','#ffa300'], LV:['#101010','#a5acaf'], MIA:['#008e97','#fc4c02'], MIN:['#4f2683','#ffc62f'], NE:['#002244','#c60c30'], NO:['#d3bc8d','#101820'], NYG:['#0b2265','#a71930'], NYJ:['#125740','#ffffff'], PHI:['#004c54','#a5acaf'], PIT:['#101820','#ffb612'], SEA:['#002244','#69be28'], SF:['#aa0000','#b3995d'], TB:['#d50a0a','#ff7900'], TEN:['#4b92db','#c8102e'], WAS:['#5a1414','#ffb612'] };
+const DARKTEXT = new Set(['NO', 'CIN', 'DEN', 'TEN', 'CAR']);
+const paint = t => `--c1:${COL[t][0]};--c2:${COL[t][1]};--ct:${DARKTEXT.has(t) ? '#0c0c0c' : '#ffffff'}`;
+const FIELD = ['DB1','SS','DB2','OLB1','ILB','OLB2','DL','-','OL','WR1','TE','WR2','RB1','QB','RB2'];
+const KEY = 'goat-draft-v1', still = matchMedia('(prefers-reduced-motion:reduce)');
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let data, pool, g = null, rates = read(KEY + '-rates') !== false, timer = 0, fresh = '';
+
+const at = id => pool.find(e => e.id === id);
+const everyone = e => [e.units.OL, e.units.DL, ...e.players];
+const picks = () => Object.fromEntries(g.picks.map(([slot, spin, man]) => [slot, { ...everyone(at(spin)).find(p => p.id === man), from: at(spin) }]));
+const save = () => write(KEY, g);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const n0 = x => x.toLocaleString('en-US');
+function stat(p) {
+  const out = [plural(p.years.length, 'season')], l = p.line, t = p.types[0];
+  if (p.bowls) out.push(plural(p.bowls, 'Pro Bowl') + (p.unit ? ' among them' : ''));
+  if (l && l.some(Boolean)) out.push(
+    t === 'QB' ? `${n0(l[0])} yds, ${l[1]} TD, ${l[2]} INT` : t === 'RB' ? `${n0(l[0])} rush yds, ${l[1]} TD, ${n0(l[2])} rec yds` :
+    t === 'WR' || t === 'TE' ? `${l[0]} catches, ${n0(l[1])} yds, ${l[2]} TD` : `${l[0]} solo tackles, ${l[1]} sacks, ${l[2]} INT`);
+  return out.join(' · ');
+}
+function field() {
+  const p = g ? picks() : {};
+  $('field').innerHTML = FIELD.map(id => {
+    if (id === '-') return '<div class="los"></div>';
+    const t = E.SLOTS.find(s => s.id === id).type, m = p[id], w = id === 'OL' || id === 'DL' ? ' wide' : '';
+    if (!m) return `<div class="slot${w}"><b>${t}</b><span class="long">${E.LABEL[t]}</span></div>`;
+    const who = m.unit ? `${m.from.name.split(' ').pop()} ${t}` : m.name;
+    return `<div class="slot on${w}${id === fresh ? ' pop' : ''}" style="${paint(m.from.team)}" title="${esc(m.name)}, ${esc(m.from.name)} ${m.from.era}"><b>${esc(who)}</b><span><i>${m.unit ? '' : t + ' · '}${esc(m.from.name.split(' ').pop())} </i>${m.from.era}</span></div>`;
+  }).join('');
+  fresh = '';
+}
+function show(v) {
+  $('start').hidden = v !== 'start'; $('draft').hidden = v !== 'draft'; $('end').hidden = v !== 'end';
+  document.body.className = { start: 'starting', draft: 'drafting', end: 'done' }[v];
+  $('again').hidden = v === 'start'; $('undo').hidden = !(g && g.picks.length);
+}
+function men() {
+  const e = at(g.spin), p = picks(), open = E.openTypes(p), taken = new Set(Object.values(p).map(x => x.id));
+  const row = m => {
+    const to = m.types.filter(t => open.includes(t));
+    return `<div class="man${to.length > 1 ? ' two' : ''}"><span class="r" aria-label="Rating ${m.rating}">${m.rating}</span><div><b>${esc(m.name)}</b><small>${stat(m)}</small>${m.unit ? `<small>${m.men.map(esc).join(', ')}</small>` : ''}</div><div class="go">${to.map(t => `<button data-man="${esc(m.id)}" data-type="${t}" aria-label="Draft ${esc(m.name)} at ${E.LABEL[t]}">${to.length > 1 || m.types[0] !== t ? t : 'Draft'}</button>`).join('')}</div></div>`;
+  };
+  const all = E.optionsFor(e, open).filter(m => !taken.has(m.id));
+  const shown = new Set();
+  $('men').innerHTML = E.TYPES.filter(t => open.includes(t)).map(t => {
+    const own = all.filter(m => !shown.has(m.id) && (m.types.find(x => open.includes(x)) === t)); own.forEach(m => shown.add(m.id));
+    return own.length ? `<div class="group"><h3>${E.LABEL[t]}</h3>${own.map(row).join('')}</div>` : '';
+  }).join('');
+  $('men').className = rates ? '' : 'norate';
+  const n = 14 - g.picks.length;
+  $('left').textContent = `${plural(n, 'position')} left`;
+  $('rate').textContent = rates ? 'Hide ratings' : 'Show ratings'; $('rate').setAttribute('aria-pressed', !rates);
+}
+function face(e) {
+  $('wheel').style.cssText = paint(e.team); $('team').textContent = e.name; $('era').textContent = e.era;
+  $('sub').textContent = e.last - e.first + 1 < (g.span === 10 ? 10 : 5) ? `Seasons ${e.first} to ${e.last}` : '';
+}
+function land() {
+  clearInterval(timer); timer = 0; const e = at(g.spin); face(e); $('list').hidden = false; men(); $('say').textContent = `${e.name}, ${e.era}`;
+}
+function roll() {
+  const e = E.spin(pool, picks(), g.seen); g.spin = e.id; g.seen.push(e.id); save();
+  show('draft'); field();
+  if (still.matches) return land();
+  $('list').hidden = true; $('sub').textContent = ''; let i = 0; clearInterval(timer);
+  timer = setInterval(() => { if (++i > 11) land(); else { face(pool[Math.floor(Math.random() * pool.length)]); $('sub').textContent = ''; } }, 85);
+}
+function take(man, type) {
+  const p = picks(), slot = E.SLOTS.find(s => s.type === type && !p[s.id]); if (!slot || timer) return;
+  g.picks.push([slot.id, g.spin, man]); fresh = slot.id; save();
+  scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+  if (g.picks.length === 14) finish(true); else roll();
+}
+const sign = x => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1);
+function finish(isNew) {
+  const r = E.project(data.meta, picks()), top = [...r.parts].sort((a, b) => b.points - a.points), who = x => x.pick.unit ? `the ${x.pick.from.era} ${x.pick.from.name.split(' ').pop()} ${x.pick.name.toLowerCase()}` : x.pick.name;
+  if (isNew) { const b = read(KEY + '-best') || {}; if (!b[g.span] || r.wins > b[g.span]) { b[g.span] = r.wins; write(KEY + '-best', b); } }
+  const max = Math.max(...r.parts.map(x => Math.abs(x.points)), 2), nick = t => E.nameIn(data.meta.names[t], data.meta.last).split(' ').pop();
+  const low = top[13], pct = r.perfect * 100;
+  $('end').innerHTML = `<div><p>Projected record in today's NFL</p><div class="rec num">${r.wins}-${r.losses}</div></div>
+  <p class="lede">This team would ${r.margin >= 0 ? 'beat' : 'lose to'} an average NFL team by about ${Math.abs(r.margin).toFixed(1)} points. ${esc(who(top[0])[0].toUpperCase() + who(top[0]).slice(1))} helps most${low.points < 0 ? `, and ${esc(who(low))} costs the most` : ''}. ${pct >= 1 ? `Its chance of going 17-0 is ${Math.round(pct)}%.` : 'Its chance of going 17-0 is under 1%.'}</p>
+  <div class="acts"><button id="redo">Draft another team</button><button class="quiet" id="copy">Copy result</button></div>
+  <div><h2>What each pick is worth</h2><div class="bars">${r.parts.map(x => { const w = Math.min(1, Math.abs(x.points) / max) * (x.points < 0 ? 30 : 70); return `<div class="pr"><div>${x.slot.type} ${esc(x.pick.unit ? x.pick.from.name.split(' ').pop() + ' line' : x.pick.name)}<small>${esc(x.pick.from.name.split(' ').pop())} ${x.pick.from.era}, rated ${x.pick.rating}</small></div><div class="track"><i class="${x.points < 0 ? 'neg' : ''}" style="width:${w}%;left:${x.points < 0 ? 30 - w : 30}%"></i></div><em>${sign(x.points)}</em></div>`; }).join('')}</div><p style="margin-top:12px;color:var(--dim);font-size:15px">Points a game compared with an average starter today.</p></div>
+  <div><h2>The 17 games</h2><div class="games">${r.games.map(m => `<div class="gm${m.win ? '' : ' l'}"><b>${m.win ? 'W' : 'L'}</b><span>${m.home ? 'vs' : 'at'} ${esc(nick(m.team))}</span><span>${Math.min(99, Math.max(1, Math.round(m.p * 100)))}% to win</span></div>`).join('')}</div>${r.losses ? `<p style="margin-top:12px;color:var(--dim);font-size:15px">The odds add up to about ${r.losses} ${r.losses === 1 ? 'loss' : 'losses'}, so the toughest ${r.losses === 1 ? 'game is' : r.losses + ' games are'} marked as ${r.losses === 1 ? 'a loss' : 'losses'}.</p>` : ''}</div>`;
+  show('end'); field(); $('say').textContent = `Projected record ${r.wins} and ${r.losses}`;
+  $('redo').onclick = reset;
+  $('copy').onclick = async ev => {
+    const txt = `GOAT team draft: ${r.wins}-${r.losses} in today's NFL\n` + r.parts.map(x => `${x.slot.type}: ${x.pick.name}, ${x.pick.from.name} ${x.pick.from.era}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); ev.target.textContent = 'Copied'; } catch { ev.target.textContent = 'Copying was blocked'; }
+  };
+}
+function reset() { clearInterval(timer); timer = 0; g = null; try { localStorage.removeItem(KEY); } catch {} home(); scrollTo(0, 0); }
+function home() {
+  show('start'); field(); const b = read(KEY + '-best') || {}, t = [10, 5].filter(s => b[s] !== undefined).map(s => `${b[s]}-${17 - b[s]} with ${s}-year rosters`);
+  $('best').hidden = !t.length; $('best').textContent = t.length ? `Your best: ${t.join(', ')}.` : '';
+}
+$('go').onclick = () => { const span = +document.querySelector('[name=span]:checked').value; pool = E.buildPool(data, span); g = { v: 1, span, picks: [], seen: [], spin: '' }; roll(); scrollTo(0, 0); };
+$('men').onclick = e => { const b = e.target.closest('[data-man]'); if (b) take(b.dataset.man, b.dataset.type); };
+$('rate').onclick = () => { rates = !rates; write(KEY + '-rates', rates); men(); };
+$('again').onclick = reset;
+$('undo').onclick = () => { const [, spin] = g.picks.pop(); if (g.picks.length < 13 && g.seen[g.seen.length - 1] !== spin) g.seen.pop(); g.spin = spin; save(); show('draft'); field(); land(); };
+field();
+(async () => {
+  try {
+    const res = await fetch('football.json'); if (!res.ok) throw new Error(res.status);
+    const rd = res.body.getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('go').textContent = `Loading rosters, ${(n / 1e6).toFixed(1)} MB`; }
+    data = JSON.parse(await new Blob(parts).text());
+  } catch { $('go').textContent = 'Rosters did not load. Reload the page.'; return; }
+  const m = data.meta, day = new Date(m.through + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  $('how').innerHTML = `<p>A rating uses a player's best three seasons with that team in that era, so the same player can be a star for one team and a poor pick for another. Fewer than three seasons counts for a bit less. Each season is compared with others from its own time.</p>
+  <p>Season values come from published season values for most quarterbacks, backs and receivers. For defenders and linemen no public season value exists, so they are estimated from career value, Pro Bowls and, from 1999 on, season stats. Lines are rated on rushing yards per carry, sack rate and the men on them.</p>
+  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since 1980. We measured how much strength at each position moved a team's average margin; on seasons held out of the fit it missed by about ${m.fit.miss} points a game. Your 17 opponents are drawn from the ${m.last} teams, at their strength through ${day}.</p>
+  <p>Rosters, stats and scores: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0) and <a href="https://github.com/ColeBallard/nfl-data">ColeBallard/nfl-data</a>. Season lines for skill players and career values originate with <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>. Pro Bowls: <a href="https://en.wikipedia.org/wiki/Lists_of_Pro_Bowl_players">Wikipedia</a> (CC BY-SA 4.0).</p>`;
+  $('go').disabled = false; $('go').textContent = 'Spin the first team';
+  const old = read(KEY);
+  if (old && old.v === 1) try { pool = E.buildPool(data, old.span); g = old; picks(); if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.picks.length === 14) finish(false); else { show('draft'); field(); land(); } return; } catch { g = null; }
+  home();
+})();
+}
+</script>
+</body>
+</html>

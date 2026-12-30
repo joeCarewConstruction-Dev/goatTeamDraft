@@ -24,7 +24,16 @@ A web app for drafting an all-time team from random team-and-era spins, then pro
 
 ## Status
 
-No app code or tech stack yet. When they land, add the install, run and test commands here.
+Football is playable. It is plain HTML and JavaScript with no build step and no dependencies.
+
+- `app/index.html`: the page. `app/engine.js`: the game rules, with no page code. `app/football.json`: generated and git-ignored; build it before running or testing.
+- `data/`: Python scripts that build `football.json` from public sources. See `README.md`.
+
+Commands:
+
+- Run: `python3 -m http.server 8000 --directory app`, then open http://localhost:8000
+- Test: `node --test test/*.mjs`
+- Build or refresh data: `pip install pandas numpy`, then `data/fetch.sh && python3 data/build_football.py && python3 data/rate_football.py`
 
 ## Repository
 
