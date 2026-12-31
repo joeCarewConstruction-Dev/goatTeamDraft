@@ -57,8 +57,9 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bot
 #duel{display:grid;gap:12px;border-top:1.5px solid rgba(244,241,230,.25);padding-top:18px;max-width:60ch}#duel legend{float:left;font-size:19px;margin:0}#duel p{color:var(--dim);clear:both}#duel #duel-say{color:var(--flag);font-weight:600}#duel-say:empty{display:none}
 .in{display:grid;gap:4px;font-size:14px;font-weight:600}.in input{font:500 17px/1.2 Barlow,sans-serif;min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:var(--card);color:var(--cardink);width:100%;max-width:220px}.in input:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 .two{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end}#join{display:flex;gap:8px;align-items:end}#code{width:120px;text-transform:uppercase;letter-spacing:.12em}
+#ask{background:var(--card);color:var(--cardink);border-radius:8px;padding:16px;margin:0 auto 14px;width:calc(100% - 32px);max-width:1208px;display:grid;gap:10px}#ask h2{font-size:26px;overflow-wrap:anywhere}#ask form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#ask .in input{background:#fff;box-shadow:inset 0 0 0 1.5px var(--cardim)}#ask button{background:var(--cardink);color:#fff}#ask button.quiet{background:transparent;color:var(--cardink);box-shadow:inset 0 0 0 1.5px var(--cardim)}#ask [role=status]:empty{display:none}#ask [role=status]{font-weight:600}
 /* two players */
-#vs{max-width:1240px;margin:auto;padding:0 16px 12px;display:grid;gap:8px}#vs>p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#vs .code{font:400 26px/1 Graduate,serif;color:var(--flag);letter-spacing:.1em}#vs>p button{padding:8px 12px;font-size:15px}
+#vs{max-width:1240px;margin:auto;padding:0 16px 12px;display:grid;gap:8px}#vs>p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#vs .code{font:400 26px/1 Graduate,serif;color:var(--flag);letter-spacing:.1em}#link{flex:1 1 260px;max-width:560px;font:500 16px/1.2 Barlow,sans-serif;min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:var(--card);color:var(--cardink)}#vs>p button{padding:8px 12px;font-size:15px}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sides button{text-align:left;padding:8px 12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500;font-size:14px;line-height:1.35}
 .sides b{display:block;font-size:16px;overflow-wrap:anywhere}.sides button[aria-pressed=true]{background:var(--card);color:var(--cardink);box-shadow:none}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.duo span{font-weight:600;overflow-wrap:anywhere}.duo .num{font-size:clamp(34px,8vw,60px);color:var(--flag)}
@@ -91,6 +92,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
 </head>
 <body class="starting">
 <header><h1>GOAT team draft</h1><button class="quiet" id="undo" hidden>Undo last pick</button><button class="quiet" id="again" hidden>Start over</button></header>
+<section id="ask" aria-label="Invitation" hidden></section>
 <section id="vs" aria-label="The two drafts" hidden></section>
 <main>
 <div id="play">
@@ -109,7 +111,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
     <div><button id="go" disabled>Loading rosters</button></div>
     <p id="best" hidden></p>
     <fieldset id="duel"><legend>Draft against a friend</legend>
-      <p>You both draft from the same teams and eras, and a player one of you takes is gone for the other. You see each other's spins and picks, then your teams meet in a best-of-7 series.</p>
+      <p>You take turns, with the first pick drawn at random and no time limit. You both draft from the same teams and eras, and a player one of you takes is gone for the other. You see each other's spins and picks, then your teams meet in a best-of-7 series.</p>
       <label class="in">Your name<input id="name" maxlength="16" autocomplete="nickname"></label>
       <div class="two"><button class="quiet" id="invite" disabled>Invite a player</button><form id="join"><label class="in">Invite code<input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="quiet">Join</button></form></div>
       <p id="duel-say" role="status"></p>
@@ -149,7 +151,7 @@ const paint = t => `--c1:${S().colors[t][0]};--c2:${S().colors[t][1]};--ct:${E.s
 const KEY = 'goat-draft-v1', still = matchMedia('(prefers-reduced-motion:reduce)');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let data, pool, g = null, rates = read(KEY + '-rates') !== false, timer = 0, fresh = '', link = null, online = false, side = 'me';
+let data, pool, g = null, rates = read(KEY + '-rates') !== false, timer = 0, fresh = '', link = null, online = false, side = 'me', waiting = false;
 
 const at = id => pool.find(e => e.id === id);
 const everyone = e => [...Object.values(e.units), ...e.players], total = () => E.SLOTS.length;
@@ -190,7 +192,7 @@ function field() {
 function show(v) {
   $('start').hidden = v !== 'start'; $('draft').hidden = v !== 'draft'; $('end').hidden = v !== 'end';
   document.body.className = { start: 'starting', draft: 'drafting', end: 'done' }[v] + ' ' + E.sport;
-  $('again').hidden = v === 'start'; $('undo').hidden = !(g && g.picks.length) || both();
+  $('again').hidden = v === 'start'; $('undo').hidden = !(g && g.picks.length) || both() || !!(g.vs && myTurn());
 }
 function men() {
   const e = at(g.spin), p = picks(), open = E.openTypes(p);
@@ -215,17 +217,17 @@ function face(e) {
   $('sub').textContent = part + (+k === 0 ? 'Average schedule' : `Schedule ${k} ${S().unit} a game ${e.schedule > 0 ? 'tougher' : 'easier'} than average`);
 }
 function land() {
-  clearInterval(timer); timer = 0; const e = at(g.spin), p = picks(); if (!E.optionsFor(e, E.openTypes(p), p, gone()).length) return roll();      // the other player just took the last one
+  clearInterval(timer); timer = 0; waiting = false; const e = at(g.spin), p = picks(); if (!E.optionsFor(e, E.openTypes(p), p, gone()).length) return roll();      // the other player just took the last one
   face(e); $('list').hidden = false; men(); respins(); duo(); $('say').textContent = `${e.name}, ${e.era}`;
 }
 const RESPINS = 2, respinsLeft = () => RESPINS - (g.respins || 0);
 function respins() {
-  const n = respinsLeft(); $('respin').textContent = n ? `Respin (${n} left)` : 'No respins left'; $('respin').disabled = !n || !!timer;
+  const n = respinsLeft(); $('respin').hidden = false; $('respin').textContent = n ? `Respin (${n} left)` : 'No respins left'; $('respin').disabled = !n || !!timer;
 }
 // Undoing a pick keeps the spin that followed it, so undo cannot be used as a free respin.
 function roll(skip) {
   const p = picks(), kept = !skip && g.ahead && g.ahead.pop(), ok = kept && E.spinnable(pool, p, gone()).find(e => e.id === kept);
-  const e = ok || E.spin(pool, p, Math.random, skip, gone()); g.spin = e.id; save();
+  const e = ok || E.spin(pool, p, Math.random, skip, gone()); g.spin = e.id; waiting = false; save();
   show('draft'); field();
   if (still.matches) return land();
   $('list').hidden = true; $('sub').textContent = ''; let i = 0; clearInterval(timer);
@@ -234,9 +236,9 @@ function roll(skip) {
 }
 function take(man, type) {
   const p = picks(), slot = E.SLOTS.find(s => s.type === type && !p[s.id]); if (!slot || timer || !E.optionsFor(at(g.spin), [type], p, gone()).some(m => m.id === man)) return;
-  g.picks.push([slot.id, g.spin, man]); fresh = slot.id; side = 'me'; save();
+  g.picks.push([slot.id, g.spin, man]); fresh = slot.id; side = 'me'; g.spin = ''; save();
   scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
-  if (g.picks.length === total()) finish(true); else roll();
+  if (g.picks.length === total()) finish(true); else next();
 }
 function series(games) {
   const by = new Map();
@@ -269,11 +271,13 @@ function home() {
   const b = read(KEY + '-best') || {}, t = [10, 5].filter(n => b[S().best + n] !== undefined).map(n => `${b[S().best + n]}-${E.GAMES - b[S().best + n]} with ${n}-year rosters`);
   $('best').hidden = !t.length; $('best').textContent = t.length ? `Your best: ${t.join(', ')}.` : '';
 }
-function begin(span, vs) { pool = E.buildPool(data, span); g = { v: 1, sport: E.sport, span, picks: [], spin: '' }; if (vs) g.vs = vs; roll(); scrollTo(0, 0); }
+function begin(span, vs) { pool = E.buildPool(data, span); g = { v: 1, sport: E.sport, span, picks: [], spin: '' }; if (vs) g.vs = vs; save(); next(); scrollTo(0, 0); }
 const interval = () => +document.querySelector('[name=span]:checked').value;
 $('go').onclick = () => begin(interval());
 
 // ---------- two players ----------
+// Where the game lives. The page runs in a frame and cannot see its own address.
+const HOME = 'https://claude.ai/artifact/45H5BWhWEZvCAnWwT5LSeZ';
 // What arrives from the other page is checked against our own rosters before any of it is used.
 let seen = [null, null];
 function rival() {
@@ -291,6 +295,15 @@ function rival() {
   } catch {}
   seen = [t, out]; return out;
 }
+const goesFirst = () => Versus.first(g.vs.code, g.vs.pid, g.vs.rival) === g.vs.pid;
+function myTurn() { if (!g.vs) return true; const r = rival(); return !!r && Versus.myTurn(g.picks.length, r.n, goesFirst()); }
+// Whose move it is. A spin comes at the start of a turn, and there is no clock.
+function next() { if (!myTurn()) wait(); else if (g.spin) { show('draft'); field(); land(); } else roll(); }
+function wait() {
+  clearInterval(timer); timer = 0; waiting = true; const r = rival(); show('draft'); field(); $('list').hidden = true; $('respin').hidden = true;
+  if (r && r.spin) { face(r.spin); $('sub').textContent = `${r.name} is picking.`; return; }
+  $('wheel').style.cssText = ''; $('era').textContent = ''; $('team').textContent = `Waiting for ${r ? r.name : 'the other player'}`; $('sub').textContent = r ? 'Their spin shows here.' : 'The draft starts when they join.';
+}
 const gone = () => { const r = rival(); return new Set(r ? Object.values(r.picks).map(E.keyOf) : []); };
 const both = () => { const r = rival(); return !!(r && r.n === total() && g.picks.length === total()); };
 const short = m => m.unit ? `${nick(m.from.name)} ${m.name.toLowerCase()}` : m.name;
@@ -298,12 +311,14 @@ function duo() {
   $('vs').hidden = !(g && g.vs); if ($('vs').hidden) return;
   const r = rival(), n = total(), mine = g.picks.length && picks()[g.picks[g.picks.length - 1][0]];
   if (!r) {
-    $('vs').innerHTML = `<p><span>Invite code</span><span class="code">${esc(g.vs.code)}</span><button class="quiet" id="tell">Copy invite</button></p><p style="color:var(--dim)">${link ? 'Waiting for the other player. They open this game, type the code and press Join. You can start drafting now.' : 'Connecting…'}</p>`;
-    $('tell').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(`Draft against me in GOAT team draft. Open the game, enter the code ${g.vs.code} and press Join.`); b.textContent = 'Copied'; } catch { b.textContent = 'Copying was blocked'; } };
+    const host = g.vs.seat === 'host', url = Versus.linkTo(HOME, g.vs.code, g.vs.name);
+    $('vs').innerHTML = `${host ? `<p><label for="link">${g.vs.name ? `${esc(g.vs.name)}'s invite link` : 'Invite link'}</label><input id="link" readonly value="${esc(url)}"><button id="tell">Copy link</button></p>` : ''}<p><span>Code, if the link does not fill it in</span><span class="code">${esc(g.vs.code)}</span></p><p style="color:var(--dim)">${link ? 'You take turns, with the first pick drawn at random and no time limit.' : 'Connecting…'}${host ? ' The link opens only for people the game is shared with: press Share, then add their email. They sign in to Claude to play.' : ''}</p>`;
+    if (!host) return; $('link').onfocus = e => e.target.select();
+    $('tell').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch { $('link').focus(); b.textContent = 'Press Ctrl+C to copy'; } };
     return;
   }
-  const line = (who, k, spin, last) => `<b>${esc(who)}, ${k} of ${n}</b>${k === n ? 'Team complete' : spin ? `On the ${esc(nick(spin.name))} ${spin.era}` : ''}${last ? `. Last pick: ${esc(short(last))}` : ''}`;
-  $('vs').innerHTML = `<div class="sides"><button data-side="me" aria-pressed="${side === 'me'}">${line('You', g.picks.length, timer ? null : at(g.spin), mine)}</button><button data-side="them" aria-pressed="${side === 'them'}">${line(r.name, r.n, r.spin, r.last)}</button></div>${online || both() ? '' : `<p style="color:var(--dim)">${esc(r.name)} is not connected right now. Their picks so far are kept. Rejoining needs this same draft open on both screens.</p>`}`;
+  const line = (who, k, up, spin, last) => `<b>${esc(who)}, ${k} of ${n}</b>${k === n ? 'Team complete' : !up ? 'Waiting' : spin ? `Picking from the ${esc(nick(spin.name))} ${spin.era}` : 'Spinning'}${last ? `. Last pick: ${esc(short(last))}` : ''}`;
+  $('vs').innerHTML = `<div class="sides"><button data-side="me" aria-pressed="${side === 'me'}">${line('You', g.picks.length, myTurn(), timer ? null : at(g.spin), mine)}</button><button data-side="them" aria-pressed="${side === 'them'}">${line(r.name, r.n, !myTurn(), r.spin, r.last)}</button></div>${g.picks.length && r.n ? '' : `<p>${goesFirst() ? 'You' : esc(r.name)} won the draw and ${goesFirst() ? 'pick' : 'picks'} first. There is no time limit.</p>`}${online || both() ? '' : `<p style="color:var(--dim)">${esc(r.name)} is not connected right now. Their picks so far are kept. Rejoining needs this same draft open on both screens.</p>`}`;
 }
 $('vs').onclick = e => { const b = e.target.closest('[data-side]'); if (b) { side = b.dataset.side; field(); const x = $('vs').querySelector(`[data-side=${side}]`); if (x) x.focus(); } };
 function versus() {
@@ -323,26 +338,28 @@ function heard(t) {
   const full = g.picks.length === total();
   if (r.last && (!old || r.n > old.n)) $('say').textContent = `${r.name} took ${short(r.last)}`;
   if (full) { $('undo').hidden = both(); if (both() !== done || !old || old.n !== r.n) versus(); }
-  else if (!timer) { const e = at(g.spin), p = picks(), left = E.optionsFor(e, E.openTypes(p), p, gone()); if (!left.length) return roll(); if (left.length !== $('men').querySelectorAll('.man').length) men(); }
+  else if (!myTurn()) return wait();
+  else if (waiting) { side = 'me'; next(); $('say').textContent = `Your pick, ${$('say').textContent}`; return; }
   if (side === 'them') field(); else duo();
 }
 const NOROOM = 'Drafting together works when the game is open on claude.ai or in the Claude app, you are signed in, and the game has been shared with you.';
 let lobby; const room = () => Promise.race([lobby ||= Promise.resolve(window.claude && window.claude.use ? window.claude.use('room') : null), new Promise(r => setTimeout(r, 15000, null))]).catch(() => null);
-const state = () => g && g.vs ? { name: g.vs.name, sport: g.sport, span: g.span, spin: g.spin, picks: g.picks } : { name: myName(), sport: '', span: 0, spin: '', picks: [] };
+const state = me => g && g.vs === me ? { name: g.vs.name, sport: g.sport, span: g.span, spin: g.spin, picks: g.picks } : { name: myName(), sport: '', span: 0, spin: '', picks: [] };
 const myName = () => $('name').value.trim().slice(0, 16);
 async function connect(me, extra = {}) {
   const lob = await room(); if (!lob) return null;
-  return Versus.open(lob, me, state, { them: heard, online: x => { online = x; duo(); }, full() {}, lost: () => { online = false; duo(); }, ...extra }).catch(() => null);
+  return Versus.open(lob, me, () => state(me), { them: heard, online: x => { online = x; duo(); }, full() {}, lost: () => { online = false; duo(); }, ...extra }).catch(() => null);
 }
-const tell = (s, busy) => { $('duel-say').textContent = s; for (const id of ['invite', 'go']) $(id).disabled = !!busy || !data; $('join').querySelector('button').disabled = !!busy; document.querySelectorAll('#start [type=radio]').forEach(x => { x.disabled = !!busy; }); };
+const tell = (s, busy) => { $('duel-say').textContent = s; if ($('ask-say')) { $('ask-say').textContent = s; $('ask').querySelectorAll('button').forEach(b => { b.disabled = !!busy; }); } for (const id of ['invite', 'go']) $(id).disabled = !!busy || !data; $('join').querySelector('button').disabled = !!busy; document.querySelectorAll('#start [type=radio]').forEach(x => { x.disabled = !!busy; }); };
 $('name').value = read(KEY + '-name') || ''; $('name').onchange = () => write(KEY + '-name', myName());
 $('invite').onclick = async () => {
   tell('Setting up the draft…', true); const vs = { code: Versus.newCode(), pid: Versus.newId(), seat: 'host', rival: '', name: myName(), them: null }, span = interval();
   const l = await connect(vs); if (!l) return tell(NOROOM);
   tell(''); link = l; begin(span, vs);
 };
-$('join').onsubmit = async ev => {
-  ev.preventDefault(); const code = Versus.clean($('code').value); if (code.length !== 5) return tell('The invite code has five letters and numbers.');
+$('join').onsubmit = ev => { ev.preventDefault(); joinIn(Versus.clean($('code').value)); };
+async function joinIn(code) {
+  if (code.length !== 5) return tell('The invite code has five letters and numbers.');
   tell('Looking for that draft…', true);
   const vs = { code, pid: Versus.newId(), seat: 'guest', rival: '', name: myName(), them: null }; let l, end; const found = new Promise(r => { end = r; });
   l = await connect(vs, { them: t => g && g.vs === vs ? heard(t) : end(t), full: () => end('full'), lost: () => { end('lost'); online = false; duo(); } });
@@ -351,9 +368,20 @@ $('join').onsubmit = async ev => {
   if (t === 'full') return no('That draft already has two players.');
   if (!t || t === 'lost') return no('No open draft has that code. Check it, and ask the other player to keep the game open.');
   if (!Object.hasOwn(SPORT, t.sport) || ![5, 10].includes(t.span)) return no('That draft could not be opened. Reload the game on both screens and try again.');
+  if (link) link.close(); link = null; clearInterval(timer); timer = 0; g = null; side = 'me';      // a draft already on screen gives way here
   if (!await choose(t.sport)) return no('Rosters did not load. Reload the page.');
-  tell(''); $('span-' + t.span).checked = true; link = l; online = true; vs.them = t; begin(t.span, vs);
-};
+  tell(''); $('span-' + t.span).checked = true; link = l; online = true; vs.them = t; closeAsk(); begin(t.span, vs);
+}
+// Opened from an invite link: the code is already there, so all that is left is a name and one press.
+function closeAsk() { $('ask').hidden = true; $('ask').innerHTML = ''; if (Versus.fromLink(location.hash)) location.hash = ''; }
+function asked() {
+  const x = Versus.fromLink(location.hash); if (!x) return; if (g && g.vs && g.vs.code === x.code) return closeAsk();
+  const lose = g && g.picks.length && g.picks.length < total();
+  $('ask').hidden = false; $('ask').innerHTML = `<h2>${esc(x.name || 'A friend')} invited you to a draft</h2><p>You take turns building teams from the same teams and eras, with no time limit, then the two teams meet in a best-of-7 series.${lose ? ' Joining replaces the draft you have in progress.' : ''}</p><form><label class="in">Your name<input id="ask-name" maxlength="16" autocomplete="nickname"></label><button>Join the draft</button><button type="button" class="quiet">Not now</button></form><p id="ask-say" role="status"></p>`;
+  $('ask-name').value = $('name').value; $('ask').querySelector('.quiet').onclick = closeAsk;
+  $('ask').querySelector('form').onsubmit = ev => { ev.preventDefault(); $('name').value = $('ask-name').value; $('name').onchange(); joinIn(x.code); };
+}
+addEventListener('hashchange', asked);
 async function rejoin() { const vs = g.vs, l = await connect(vs); if (g && g.vs === vs) { link = l; duo(); } else if (l) l.close(); }
 
 $('men').onclick = e => { const b = e.target.closest('[data-man]'); if (b) take(b.dataset.man, b.dataset.type); };
@@ -365,7 +393,7 @@ for (const id of ['again', 'over']) {
   b.onclick = () => { if (b.dataset.sure || !g || !g.picks.length || g.picks.length === total()) { calm(); reset(); } else { b.dataset.sure = 1; b.textContent = 'Lose this draft?'; b.focus(); setTimeout(calm, 4000); } };
 }
 $('respin').onclick = () => { if (timer || respinsLeft() < 1) return; g.respins = (g.respins || 0) + 1; roll(at(g.spin).team); };
-$('undo').onclick = () => { if (g.picks.length < total()) (g.ahead ||= []).push(g.spin); const [, spin] = g.picks.pop(); g.spin = spin; save(); show('draft'); field(); land(); };
+$('undo').onclick = () => { if (g.picks.length < total()) { if (g.spin) (g.ahead ||= []).push(g.spin); } const [, spin] = g.picks.pop(); g.spin = spin; save(); next(); };
 // Each sport's rosters are fetched the first time that sport is chosen.
 const loaded = {}, HOW = {
   football: (m, day) => `<p>A rating uses a player's best three seasons with that team in that era, so the same player can be a star for one team and a poor pick for another. Fewer than three seasons counts for a bit less. Each season is compared with others from its own time.</p>
@@ -407,9 +435,9 @@ for (const id in SPORT) $('sport-' + id).onchange = () => choose(id);
 (async () => {
   const old = read(KEY), saved = old && old.v === 1;
   if (!await choose(saved && SPORT[old.sport] ? old.sport : 'football')) return;
-  if (saved) try { pool = E.buildPool(data, old.span); g = old; if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.vs) rejoin(); if (g.picks.length === total()) finish(false); else { show('draft'); field(); land(); } return; } catch { g = null; }
+  if (saved) try { pool = E.buildPool(data, old.span); g = old; if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.vs) rejoin(); if (g.picks.length === total()) finish(false); else next(); return; } catch { g = null; }
   home();
-})();
+})().finally(asked);
 }
 </script>
 </body>

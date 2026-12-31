@@ -32,3 +32,17 @@ test('a code brings two pages together and turns a third away', async () => {
   assert.equal(a.them, 'B'); assert.equal(b.them, 'A'); assert.equal(c.them, undefined); assert.ok(c.full);
   assert.match(Versus.newCode(), /^[A-Z2-9]{5}$/); assert.equal(Versus.clean(' ab-c d2 '), 'ABCD2');
 });
+
+test('an invite link carries the code and the name', () => {
+  const link = Versus.linkTo('https://example.com/game', 'K7QFP', 'Mary Ann O.'); assert.equal(link, 'https://example.com/game#join-k7qfp-Mary-Ann-O');
+  assert.deepEqual(Versus.fromLink(new URL(link).hash), { code: 'K7QFP', name: 'Mary Ann O' }); assert.deepEqual(Versus.fromLink('#join-k7qfp'), { code: 'K7QFP', name: '' });
+  for (const bad of ['', '#', '#join-', '#join-abc', '#join-k7qfp-<b>', '#other']) assert.equal(Versus.fromLink(bad), null);
+});
+
+test('the first pick is a coin toss both pages agree on, and turns alternate', () => {
+  let a = 0; for (let i = 0; i < 2000; i++) { const x = Versus.newId(), y = Versus.newId(), c = Versus.newCode(), f = Versus.first(c, x, y); assert.equal(f, Versus.first(c, y, x)); assert.ok(f === x || f === y); a += f === x; }
+  assert.ok(a > 850 && a < 1150, String(a));
+  const n = { a: 0, b: 0 }; let order = '';
+  for (let i = 0; i < 6; i++) { const t = Versus.myTurn(n.a, n.b, true); assert.notEqual(t, Versus.myTurn(n.b, n.a, false)); n[t ? 'a' : 'b']++; order += t ? 'a' : 'b'; }
+  assert.equal(order, 'ababab');
+});

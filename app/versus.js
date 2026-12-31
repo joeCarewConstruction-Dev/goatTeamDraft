@@ -24,5 +24,18 @@
     send();
     return { send, close() { shut = true; r.leave().catch(() => {}); } };
   }
-  root.Versus = { open, clean, newCode: () => pick(5), newId: () => pick(12) };
+  // Who picks first: a coin toss both pages work out for themselves, from the ids drawn when the draft was set up.
+  function first(code, a, b) {
+    const two = [a, b].sort(); let h = 2166136261; for (const c of code + two.join()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    h = Math.imul(h ^ h >>> 15, 2246822507); return two[(h ^ h >>> 13) >>> 0 & 1];
+  }
+  // One pick each in turn. Whoever is behind picks next, so taking a pick back gives the turn back too.
+  const myTurn = (mine, theirs, iAmFirst) => mine < theirs || (mine === theirs && iAmFirst);
+
+  // An invite link is the game's address with #join-CODE-Name. Only letters, digits and hyphens survive there.
+  const linkTo = (home, code, name) => `${home}#${['join', code.toLowerCase(), ...String(name).split(/[^A-Za-z0-9]+/).filter(Boolean)].join('-')}`;
+  function fromLink(hash) {
+    const m = /^#join-([a-z0-9]{5})(?:-([A-Za-z0-9-]*))?$/i.exec(hash || ''); return m ? { code: clean(m[1]), name: (m[2] || '').replace(/-+/g, ' ').trim().slice(0, 16) } : null;
+  }
+  root.Versus = { open, first, myTurn, linkTo, fromLink, clean, newCode: () => pick(5), newId: () => pick(12) };
 })(typeof window === 'undefined' ? globalThis : window);
