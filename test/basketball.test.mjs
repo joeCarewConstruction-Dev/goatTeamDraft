@@ -23,10 +23,11 @@ test('players are rated by the team and era they came from', () => {
 });
 test('sixth men came off the bench', () => {
   assert.ok(find('SAS2000', 'Manu Ginóbili', '6TH')); assert.ok(find('BOS1980', 'Kevin McHale', '6TH'));
-  assert.ok(!find('CHI1990', 'Michael Jordan', '6TH')); assert.ok(!find('LAL1980', 'Magic Johnson', '6TH'));
+  assert.ok(!find('CHI1990', 'Michael Jordan', '6TH')); assert.ok(find('BOS1960', 'John Havlicek', '6TH')); assert.ok(!find('BOS1960', 'Bob Cousy', '6TH')); assert.ok(!find('LAL1980', 'Magic Johnson', '6TH'));
 });
-test('the wheel covers 1970 to 2026, under the names of the time', () => {
-  assert.equal(Math.min(...pools[10].map(e => e.first)), 1970); assert.equal(Math.max(...pools[10].map(e => e.last)), 2026);
+test('the wheel covers 1960 to 2026, under the names of the time', () => {
+  assert.equal(Math.min(...pools[10].map(e => e.first)), 1960); assert.equal(Math.max(...pools[10].map(e => e.last)), 2026);
+  assert.equal(team('PHI1960').name, 'Philadelphia 76ers'); assert.ok(find('BOS1960', 'Bill Russell').rating >= 85); assert.ok(find('LAL1960', 'Jerry West')); assert.equal(team('ATL1960').name, 'St. Louis Hawks');
   assert.equal(team('OKC1990').name, 'Seattle SuperSonics'); assert.equal(team('BRK1990').name, 'New Jersey Nets'); assert.equal(team('CHO1990').name, 'Charlotte Hornets');
 });
 test('every team and era has someone at nearly every position', () => {
@@ -44,4 +45,4 @@ test('drafts always finish, 82 games are played, and better picks win more', () 
   console.log('average wins', avg);
   for (const s of [5, 10]) { assert.ok(avg[s + 'best'] > avg[s + 'any'] + 5); assert.ok(avg[s + 'any'] > avg[s + 'worst'] + 5); }
 });
-test('strength of schedule is there for every season', () => assert.equal(new Set(Object.values(data.meta.schedule).flat().map(x => x[0])).size, 57));
+test('strength of schedule is there for every season', () => assert.equal(new Set(Object.values(data.meta.schedule).flat().map(x => x[0])).size, 67));

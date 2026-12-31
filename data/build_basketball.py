@@ -10,9 +10,10 @@ import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / '.cache/nba/bref/Data'
-FIRST, REPL = 1970, 2.0
+FIRST, REPL = 1960, 2.0
 FRAN = dict(BAL='WAS', CAP='WAS', WSB='WAS', BUF='LAC', SDC='LAC', CHA='CHO', CHH='CHO', CIN='SAC', KCK='SAC', KCO='SAC', NJN='BRK', NYN='BRK',
-            NOH='NOP', NOK='NOP', NOJ='UTA', SDR='HOU', SEA='OKC', SFW='GSW', VAN='MEM')
+            NOH='NOP', NOK='NOP', NOJ='UTA', SDR='HOU', SEA='OKC', SFW='GSW', VAN='MEM',
+            PHW='GSW', SYR='PHI', STL='ATL', CHP='WAS', CHZ='WAS')
 POS = ['PG', 'SG', 'SF', 'PF', 'C']
 
 def load(name):
@@ -23,6 +24,10 @@ T = load('Team Summaries'); T = T[T.abbreviation.notna()]; T['t'] = T.abbreviati
 LAST = int(T.y.max()); T = T.set_index(['t', 'y']); assert T.index.is_unique
 A = load('Advanced').merge(load('Player Totals')[['y', 'player_id', 'team', 'pts', 'trb', 'ast']], on=['y', 'player_id', 'team'])
 A = A[~A.team.str.fullmatch(r'\dTM|TOT') & (A.mp > 0)]; A['t'] = A.team.replace(FRAN)
+# A few short seasons have no position: use the player's usual one, or his listed career position.
+usual = A.dropna(subset='pos').groupby('player_id').pos.agg(lambda s: s.mode()[0])
+listed = pd.read_csv(D / 'Player Career Info.csv').set_index('player_id').pos.str.split('-').str[0].map(dict(G='SG', F='SF', C='C'))
+A['pos'] = A.pos.fillna(A.player_id.map(usual)).fillna(A.player_id.map(listed)); assert A.pos.notna().all()
 star = set(zip(load('All-Star Selections').y, load('All-Star Selections').player_id))
 pbp = load('Player Play By Play').set_index(['y', 'player_id', 'team'])[[f'{p.lower()}_percent' for p in POS]].fillna(0)
 
@@ -42,6 +47,9 @@ A['v'] = ((A.adj * A.mp - REPL * 300) / (A.mp + 300) + REPL) * A.mp / (48 * A.n)
 real = A.g >= .25 * A.n
 A['rank'] = (A.mp / A.g).where(real).groupby([A.t, A.y]).rank(ascending=False, method='first')
 A['bench'] = np.where(A.y >= 1981, A.gs.fillna(0) < A.g / 2, A['rank'] > 5) & real
+# Two well-known cases that minutes get wrong: John Havlicek was Boston's sixth man until 1969, and Bob Cousy and Bill Sharman started.
+A.loc[(A.player_id == 'havlijo01') & (A.y < 1969), 'bench'] = True
+A.loc[A.player_id.isin(['cousybo01', 'sharmbi01']), 'bench'] = False
 
 def spots(r):
     p = [r.pos]; q = (r.y, r.player_id, r.team)

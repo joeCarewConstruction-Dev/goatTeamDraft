@@ -46,5 +46,5 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 ## How basketball ratings work
 
 - A season's value is box plus-minus, adjusted for strength of schedule, times the share of the team's minutes played. Seasons before 1973-74 have no published plus-minus, so it is estimated. Seasons are named by the year they start.
-- A sixth man must have started fewer than half of his games in a season, and is rated on those seasons only. Before 1981-82 there are no complete records of starts, so anyone outside the team's top five in minutes a game counts.
+- A sixth man must have started fewer than half of his games in a season, and is rated on those seasons only. Before 1981-82 there are no complete records of starts, so anyone outside the team's top five in minutes a game counts, apart from three Celtics set by hand in the script.
 - The record adds up each pick against an average starter today, with less and less credit for stacking stars, over 82 games. Box plus-minus is itself built from team results, so its fit to real team seasons is close by design and is not a test of the projection.
