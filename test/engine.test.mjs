@@ -66,13 +66,15 @@ test('strength of schedule balances out and matches known seasons', () => {
   assert.ok(data.meta.schedule.LAR.find(x => x[0] === 1999)[1] < -3);      // the 1999 Rams had one of the softest schedules ever
 });
 test('respins are 30% of the positions, rounded down, and at least three', () => assert.deepEqual(['football', 'basketball', 'baseball'].map(s => globalThis.Engine[s].RESPINS), [4, 3, 4]));
-test('a respin changes the team or the era, and keeps the other', () => {
+test('a respin changes the team, the era or both', () => {
   for (const s of [5, 10]) {
-    const e = pools[s].find(x => x.id === 'DAL1990');
+    const e = pools[s].find(x => x.id === 'DAL1990'), eras = new Set();
     for (let i = 0; i < 200; i++) {
       const t = E.spin(E.respinTo(pools[s], e, 'team'), {}), y = E.spin(E.respinTo(pools[s], e, 'era'), {});
+      eras.add(E.spin(E.respinTo(pools[s], e, 'both'), {}).from); assert.notEqual(E.spin(E.respinTo(pools[s], e, 'both'), {}).team, 'DAL');
       assert.notEqual(t.team, 'DAL'); assert.equal(t.from, 1990); assert.equal(y.team, 'DAL'); assert.notEqual(y.from, 1990);
     }
+    assert.ok(eras.size >= 5);
   }
 });
 test('a Hall of Famer gets a bust only with the team he earned it with', () => {

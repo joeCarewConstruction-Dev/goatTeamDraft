@@ -98,7 +98,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
 <div id="play">
   <section id="start">
     <h2>Build a team from any era</h2>
-    <p><span id="pitch"></span> You get <span id="spare"></span> respins in a draft, and each one can change the team or the era. Players count at the level they played for that team in those years.</p>
+    <p><span id="pitch"></span> You get <span id="spare"></span> respins in a draft, and each one can change the team, the era or both. Players count at the level they played for that team in those years.</p>
     <fieldset><legend>Sport</legend><div class="opts">
       <label><input type="radio" name="sport" id="sport-football" value="football" checked><span>Football<small>NFL, 1970 to 2026</small></span></label>
       <label><input type="radio" name="sport" id="sport-basketball" value="basketball"><span>Basketball<small>NBA, 1960 to 2026</small></span></label>
@@ -118,7 +118,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
     </fieldset>
   </section>
   <section id="draft" hidden>
-    <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p><div class="again" role="group" aria-label="Respin"><button id="respin-team">Respin team</button><button id="respin-era">Respin era</button><span id="spins"></span></div></div>
+    <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p><div class="again" role="group" aria-label="Respin"><button id="respin-team">Respin team</button><button id="respin-era">Respin era</button><button id="respin-both">Respin both</button><span id="spins"></span></div></div>
     <div id="list"><div class="bar"><p id="left"></p><button class="quiet" id="over">Start over</button><button class="quiet" id="rate" aria-pressed="false">Hide ratings</button></div><div id="men"></div></div>
   </section>
   <section id="end" hidden></section>
@@ -228,9 +228,9 @@ function land() {
 const respinsLeft = () => Math.max(0, E.RESPINS - (g.respins || 0));
 function respins() {
   const n = respinsLeft(), e = at(g.spin); $('respin-team').parentNode.hidden = false; $('spins').textContent = n ? plural(n, 'respin') + ' left' : 'No respins left';
-  for (const what of ['team', 'era']) {
+  for (const what of ['team', 'era', 'both']) {
     const b = $('respin-' + what), none = !E.spinnable(E.respinTo(pool, e, what), picks(), gone()).length;
-    b.disabled = !n || !!timer || none; b.title = !n ? '' : none ? `No other ${what} to land on` : what === 'team' ? `Another team, ${e.era}` : `The ${nick(e.name)} in another era`;
+    b.disabled = !n || !!timer || none; b.title = !n ? '' : none ? `No other ${what === 'both' ? 'team' : what} to land on` : { team: `Another team, ${e.era}`, era: `The ${nick(e.name)} in another era`, both: 'Another team, from any era' }[what];
   }
 }
 // Undoing a pick keeps the spin that followed it, so undo cannot be used as a free respin.
@@ -402,7 +402,7 @@ for (const id of ['again', 'over']) {
   b.onblur = calm;
   b.onclick = () => { if (b.dataset.sure || !g || !g.picks.length || g.picks.length === total()) { calm(); reset(); } else { b.dataset.sure = 1; b.textContent = 'Lose this draft?'; b.focus(); setTimeout(calm, 4000); } };
 }
-for (const what of ['team', 'era']) $('respin-' + what).onclick = () => {
+for (const what of ['team', 'era', 'both']) $('respin-' + what).onclick = () => {
   const to = E.respinTo(pool, at(g.spin), what); if (timer || respinsLeft() < 1 || !E.spinnable(to, picks(), gone()).length) return;
   g.respins = (g.respins || 0) + 1; roll(to);
 };

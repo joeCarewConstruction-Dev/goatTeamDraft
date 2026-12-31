@@ -138,8 +138,8 @@
     const can = new Set(optionsFor(e, openTypes(picks), picks, gone).flatMap(p => p.types));
     return .5 ** n * SLOTS.filter(x => !picks[x.id] && can.has(x.type)).length / SLOTS.length;
   }
-  // Where a respin can land: another team in the same era, or another era of the same team.
-  const respinTo = (pool, e, what) => pool.filter(x => what === 'team' ? x.from === e.from && x.team !== e.team : x.team === e.team && x.from !== e.from);
+  // Where a respin can land: another team in the same era, another era of the same team, or, for both, another team in any era.
+  const respinTo = (pool, e, what) => pool.filter(x => what === 'era' ? x.team === e.team && x.from !== e.from : x.team !== e.team && (what === 'both' || x.from === e.from));
   function spin(pool, picks, rnd = Math.random, gone = NONE) {
     const from = spinnable(pool, picks, gone), w = from.map(e => odds(e, picks, gone));
     let x = rnd() * w.reduce((a, b) => a + b, 0);
