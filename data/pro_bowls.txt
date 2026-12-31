@@ -1239,3 +1239,288 @@ Keisean Nixon|CB|2025|Green Bay
 Kevin Byard III|FS|2025|Chicago
 Antoine Winfield Jr.|FS|2025|Tampa Bay
 Budda Baker|SS|2025|Arizona
+Mike Wagner|SS|1975, 1976|Pittsburgh Steelers
+Wesley Walker|WR|1978, 1982|New York Jets
+Stan Walters|OT|1978, 1979|Philadelphia Eagles
+Paul Warfield|WR|1964, 1968, 1969, 1970, 1971, 1972, 1973, 1974|Cleveland Browns (1964, 1968, 1969) Miami Dolphins (1970–1974)
+Dave Washington|LB|1976|San Francisco 49ers
+Gene Washington|WR|1969, 1970|Minnesota Vikings
+Gene Washington|WR|1969, 1970, 1971, 1972|San Francisco 49ers
+Joe Washington|RB|1979|Baltimore Colts
+Russ Washington|RT|1974, 1975, 1977, 1978, 1979|San Diego Chargers
+Vic Washington|RB|1971|San Francisco 49ers
+Charlie Waters|SS|1976, 1977, 1978|Dallas Cowboys
+Mike Webster|C|1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1987|Pittsburgh Steelers
+Roger Wehrli|CB|1970, 1971, 1974, 1975, 1976, 1977, 1979|St. Louis Cardinals
+Warren Wells|OE, WR|1968, 1970|Oakland Raiders
+Dwight White|DE|1972, 1973|Pittsburgh Steelers
+Lorenzo White|G|1975, 1976, 1977, 1979|Minnesota Vikings (1975–1977) San Diego Chargers (1979)
+Randy White|DT|1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985|Dallas Cowboys
+Sammy White|WR|1976, 1977|Minnesota Vikings
+Dave Wilcox|LB|1966, 1968, 1969, 1970, 1971, 1972, 1973|San Francisco 49ers
+Delvin Williams|RB|1976, 1978|San Francisco 49ers (1976) Miami Dolphins (1978)
+Larry Wilson|DB, S|1962, 1963, 1965, 1966, 1967, 1968, 1969, 1970|St. Louis Cardinals
+Willie Wood|DB, S|1962, 1964, 1965, 1966, 1967, 1968, 1969, 1970|Green Bay Packers
+Louis Wright|CB|1977, 1978, 1979, 1983, 1985|Denver Broncos
+Rayfield Wright|OT|1971, 1972, 1973, 1974, 1975, 1976|Dallas Cowboys
+Ron Yary|OT|1971, 1972, 1973, 1974, 1975, 1976, 1977|Minnesota Vikings
+Bob Young|G|1978, 1979|St. Louis Cardinals
+Charle Young|TE|1973, 1974, 1975|Philadelphia Eagles
+Jack Youngblood|DE|1973, 1974, 1975, 1976, 1977, 1978, 1979|Los Angeles Rams
+Jim Youngblood|LB|1979|Los Angeles Rams
+John Zook|DE|1973|Atlanta Falcons
+Coy Bacon|DE|1972, 1976, 1977|Los Angeles Rams (1972) Cincinnati Bengals (1976, 1977)
+Tom Banks|C|1975, 1976, 1977, 1978|St. Louis Cardinals
+Jerome Barkum|WR|1973|New York Jets
+Lem Barney|CB|1967, 1968, 1969, 1972, 1973, 1975, 1976|Detroit Lions
+Mike Barnes|DT|1977|Baltimore Colts
+Bill Bergey|LB|1969, 1974, 1976, 1977, 1978|Cincinnati Bengals (1969) Philadelphia Eagles (1974, 1976–78)
+Bobby Bell|DE, LB|1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971 1972|Kansas City Chiefs
+Elvin Bethea|DE|1969, 1971, 1972, 1973, 1974, 1975, 1978, 1979|Houston Oilers
+Fred Biletnikoff|WR|1967 1969, 1970, 1971, 1973, 1974|Oakland Raiders
+Jim Bertelsen|HB, KR|1973|Los Angeles Rams
+Forrest Blue|C|1971, 1972, 1973, 1974|San Francisco 49ers
+Mike Boryla|QB|1975|Philadelphia Eagles
+Bill Bradley|FS|1971, 1972, 1973|Philadelphia Eagles
+Terry Bradshaw|QB|1975, 1978, 1979|Pittsburgh Steelers
+Cliff Branch|WR|1974, 1975, 1976, 1977|Oakland Raiders
+Bobby Bryant|CB|1975, 1976|Minnesota Vikings
+Bob Brown|OT|1965, 1966, 1968, 1969, 1970, 1971|Philadelphia Eagles (1965, 1966, 1968) Los Angeles Rams (1969, 1970) Oakland Raiders (1971)
+Bob Brown|DT|1972|Green Bay Packers
+John Brockington|RB|1971, 1972, 1973|Green Bay Packers
+John Brodie|QB|1965, 1970|San Francisco 49ers
+Larry Brown|RB|1969, 1970, 1971, 1972|Washington Redskins
+Willie Brown|CB|1964, 1965, 1967, 1968, 1969, 1970, 1971, 1972, 1973|Denver Broncos (1964, 1965) Oakland Raiders (1967–1973)
+Buck Buchanan|DT|1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971|Kansas City Chiefs
+Ed Budde|G|1963, 1966, 1967, 1968, 1969, 1970, 1971|Kansas City Chiefs
+Norm Bulaich|RB|1971|Baltimore Colts
+Nick Buoniconti|MLB|1963, 1964, 1965, 1966, 1967, 1969, 1972, 1973|Boston Patriots (1963–1967) Miami Dolphins (1969, 1972, 1973)
+Ken Burrough|WR|1975, 1977|Houston Oilers
+Dick Butkus|MLB|1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972|Chicago Bears
+Marlin Briscoe|WR|1970|Buffalo Bills
+Harold Jackson|WR|1969, 1972, 1973, 1975, 1977|Philadelphia Eagles (1969, 1972) Los Angeles Rams (1973, 1975, 1977)
+Monte Jackson|CB|1976, 1977|Los Angeles Rams
+Rich Jackson|DE|1968, 1969, 1970|Denver Broncos
+Tom Jackson|OLB|1977, 1978, 1979|Denver Broncos
+Robert James|CB|1972, 1973, 1974|Buffalo Bills
+Dick Jauron|S|1974|Detroit Lions
+John Jefferson|WR|1978, 1979, 1980, 1982|San Diego Chargers (1978–1980) Green Bay Packers (1982)
+Roy Jefferson|WR|1968, 1969, 1971|Pittsburgh Steelers (1968, 1969) Washington Redskins (1971)
+Ron Jessie|WR|1976|Los Angeles Rams
+Ezra Johnson|DE|1978|Green Bay Packers
+Jimmy Johnson|CB, S|1969, 1970, 1971, 1972, 1974|San Francisco 49ers
+Ron Johnson|RB|1970, 1972|New York Giants
+Charlie Joiner|WR|1976, 1979, 1980|San Diego Chargers
+Bert Jones|QB|1976|Baltimore Colts
+Cody Jones|DT|1978|Los Angeles Rams
+Deacon Jones|DE|1964, 1965, 1966, 1967, 1968 1969, 1970, 1972|Los Angeles Rams (1964–1970) San Diego Chargers (1972)
+Lee Roy Jordan|MLB|1967, 1968, 1969, 1973, 1974|Dallas Cowboys
+Karl Kassulke|S|1970|Minnesota Vikings
+Leroy Kelly|RB|1966, 1967, 1968, 1969, 1970, 1971|Cleveland Browns
+Billy Kilmer|QB|1972|Washington Redskins
+Paul Krause|S|1964, 1965, 1969, 1971, 1972, 1973, 1974, 1975|Washington Redskins (1964, 1965) Minnesota Vikings (1969, 1971–1975)
+George Kunz|OT|1969, 1971, 1972, 1973, 1974, 1975, 1976, 1977|Atlanta Falcons (1969, 1971–1974) Baltimore Colts (1975–1977)
+Joe Namath|QB|1965, 1967, 1968, 1969, 1972|New York Jets
+Paul Naumoff|LB|1970|Detroit Lions
+John Niland|G|1968, 1969, 1970, 1971, 1972, 1973|Dallas Cowboys
+Tommy Nobis|MLB|1966, 1967, 1968, 1970, 1972|Atlanta Falcons
+Blaine Nye|G|1974, 1976|Dallas Cowboys
+Riley Odoms|TE|1973, 1974, 1975, 1978|Denver Broncos
+Merlin Olsen|DT|1962, 1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975|Los Angeles Rams
+Dave Osborn|RB|1970|Minnesota Vikings
+Jim Otis|RB|1975|St. Louis Cardinals
+Jim Otto|C|1970, 1971, 1972|Oakland Raiders
+Steve Owens|RB|1971|Detroit Lions
+Alan Page|DT|1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976|Minnesota Vikings
+Lemar Parrish|CB, KR|1970, 1971, 1974, 1975, 1976, 1977, 1979, 1980|Cincinnati Bengals (1970, 1971, 1974–1977) Washington Redskins (1979, 1980)
+Dan Pastorini|QB|1975|Houston Oilers
+Walter Payton|RB|1976, 1977, 1978, 1979, 1980, 1983, 1984, 1985, 1986|Chicago Bears
+Dave Pear|NT|1978|Tampa Bay Buccaneers
+Drew Pearson|WR|1974, 1976, 1977|Dallas Cowboys
+Woody Peoples|G|1972, 1973|San Francisco 49ers
+Greg Pruitt|RB|1973, 1974, 1976, 1977, 1983|Cleveland Browns (1973, 1974, 1976, 1977) Los Angeles Raiders (1983)
+Mike Pruitt|FB|1979, 1980|Cleveland Browns
+Ahmad Rashad|WR|1978, 1979, 1980, 1981|Minnesota Vikings
+Mike Reid|DT|1972, 1973|Cincinnati Bengals
+Mike Reinfeldt|S|1979|Houston Oilers
+Mel Renfro|CB|1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973|Dallas Cowboys
+John Riggins|RB|1975|New York Jets
+Isiah Robertson|LB|1971, 1973, 1974, 1975, 1976, 1977|Los Angeles Rams
+Johnny Robinson|S|1963, 1964, 1965, 1966, 1967, 1968, 1970|Kansas City Chiefs
+Len Rohde|T|1970|San Francisco 49ers
+Jack Rudnay|C|1973, 1974, 1975, 1976|Kansas City Chiefs
+Andy Russell|LB|1968, 1970, 1971, 1972, 1973, 1974, 1975|Pittsburgh Steelers
+Charlie Sanders|TE|1968, 1969, 1970, 1971, 1974, 1975, 1976|Detroit Lions
+Rich Saul|C|1976, 1977, 1978, 1979, 1980, 1981|Los Angeles Rams
+Clarence Scott|CB|1973|Cleveland Browns
+Herbert Scott|G|1979, 1980, 1981|Dallas Cowboys
+Jake Scott|FS|1971, 1972, 1973, 1974, 1975|Miami Dolphins
+Lee Roy Selmon|DE|1979, 1980, 1981, 1982, 1983, 1984|Tampa Bay Buccaneers
+Ronnie Shanklin|WR|1973|Pittsburgh Steelers
+Art Shell|OT|1972, 1973, 1974, 1975, 1976, 1977, 1978, 1980|Oakland Raiders
+Donnie Shell|S|1978, 1979, 1980, 1981, 1982|Pittsburgh Steelers
+Jerry Sherk|DT|1973, 1974, 1975, 1976|Cleveland Browns
+Jeff Siemon|LB|1973, 1975, 1976, 1977|Minnesota Vikings
+O. J. Simpson|RB|1972, 1973, 1974, 1975, 1976|Buffalo Bills
+Jerry Sisemore|OT|1979, 1981|Philadelphia Eagles
+Otis Sistrunk|DT|1974|Oakland Raiders
+Bubba Smith|DE|1970, 1971|Baltimore Colts
+Jackie Smith|TE|1966, 1967, 1968, 1969, 1970|St. Louis Cardinals
+Paul Smith|DE|1972, 1973|Denver Broncos
+Ron Smith|DB|1972|Chicago Bears
+Norm Snead|QB|1962, 1963, 1965, 1972|Washington Redskins (1962, 1963) Philadelphia Eagles (1965) New York Giants (1972)
+Ken Stabler|QB|1973, 1974, 1976, 1977|Oakland Raiders
+Larry Stallings|OLB|1970|St. Louis Cardinals
+John Stallworth|WR|1979, 1982, 1984|Pittsburgh Steelers
+Bill Stanfill|DE|1969, 1971, 1972, 1973, 1974|Miami Dolphins
+Roger Staubach|QB|1971, 1975, 1976, 1977, 1978, 1979|Dallas Cowboys
+Lynn Swann|WR|1975, 1977, 1978|Pittsburgh Steelers
+Walt Sweeney|G|1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972|San Diego Chargers
+Diron Talbert|DT|1974|Washington Redskins
+Fran Tarkenton|QB|1964, 1965, 1967, 1968, 1969, 1970, 1974, 1975, 1976|Minnesota Vikings (1964, 1965, 1974–1976) New York Giants (1967–1970)
+Jack Tatum|FS|1973, 1974, 1975|Oakland Raiders
+Bruce Taylor|CB|1972|San Francisco 49ers
+Charley Taylor|WR, HB|1964, 1965, 1966, 1967, 1972, 1973, 1974, 1975|Washington Redskins
+Otis Taylor|WR|1971, 1972|Kansas City Chiefs
+Emmitt Thomas|CB|1968, 1971, 1972, 1974, 1975|Kansas City Chiefs
+J. T. Thomas|DB|1976|Pittsburgh Steelers
+Mike Thomas|RB|1976|Washington Redskins
+Pat Thomas|CB|1978, 1980|Los Angeles Rams
+Bill Thompson|DB|1977, 1978, 1981|Denver Broncos
+Bob Trumpy|TE|1968, 1969, 1970, 1973|Cincinnati Bengals
+Cecil Turner|WR|1970|Chicago Bears
+Jim Tyrer|OT|1962, 1963, 1964, 1965, 1966, 1968, 1969, 1970, 1971|Dallas Texans/Kansas City Chiefs
+Gene Upshaw|G|1968, 1972, 1973, 1974, 1975, 1976, 1977|Oakland Raiders
+Bruce Van Dyke|G|1973|Pittsburgh Steelers
+Jeff Van Note|C|1974, 1975, 1979, 1980, 1981, 1982|Atlanta Falcons
+Brad Van Pelt|LB|1976, 1977, 1978, 1979, 1980|New York Giants
+Phil Villapiano|LB|1973, 1974, 1975, 1976|Oakland Raiders
+Bob Vogel|OT|1964, 1965, 1967, 1968, 1971|Baltimore Colts
+Rick Volk|S|1967, 1969, 1971|Baltimore Colts
+Earl Campbell|RB|1978, 1979, 1980, 1981, 1983|Houston Oilers
+Harold Carmichael|WR|1973, 1978, 1979, 1980|Philadelphia Eagles
+Fred Carr|LB|1970, 1972, 1975|Green Bay Packers
+Roger Carr|WR|1976|Baltimore Colts
+Jim Carter|LB|1973|Green Bay Packers
+Tommy Casanova|DB|1974, 1976, 1977|Cincinnati Bengals
+Dave Casper|TE|1976, 1977, 1978, 1979, 1980|Oakland Raiders (1976–1979) Houston Oilers (1980)
+Rich Caster|TE|1972, 1974, 1975|New York Jets
+Wally Chambers|DT|1973, 1975, 1976|Chicago Bears
+Wes Chandler|WR|1979, 1982, 1983, 1985|New Orleans Saints (1979) San Diego Chargers (1983, 1985)
+Raymond Chester|TE|1970, 1971, 1972, 1979|Oakland Raiders
+Henry Childs|TE|1979|New Orleans Saints
+Charley Cowan|OT|1968, 1969, 1970|Los Angeles Rams
+Larry Csonka|FB|1970, 1971, 1972, 1973, 1974|Miami Dolphins
+Curley Culp|DT|1969, 1971, 1975, 1976, 1977, 1978|Kansas City Chiefs (1969, 1971) Houston Oilers (1975–1978)
+Sam Cunningham|FB|1978|New England Patriots
+Bill Curry|C|1971, 1972|Baltimore Colts
+Isaac Curtis|WR|1973, 1974, 1975, 1976|Cincinnati Bengals
+Mike Curtis|LB|1968, 1970, 1971, 1974|Baltimore Colts
+Dave Dalby|C|1977|Oakland Raiders
+Carroll Dale|FL/WR|1968, 1969, 1970|Green Bay Packers
+Thom Darden|S|1978|Cleveland Browns
+Ben Davis|CB|1972|Cleveland Browns
+Len Dawson|QB|1962, 1964, 1966, 1967, 1968, 1969, 1971|Dallas Texans (1962) Kansas City Chiefs (1964–1969, 1971)
+Fred Dean|DE|1979, 1980, 1981, 1983|San Diego Chargers (1979, 1980) San Francisco 49ers (1981, 1983)
+Joe DeLamielleure|G|1975, 1976, 1977, 1978, 1979, 1980|Buffalo Bills (1975–1979) Cleveland Browns (1980)
+Hewritt Dixon|RB|1966, 1967, 1968, 1970|Oakland Raiders
+Conrad Dobler|G|1975, 1976, 1977|St. Louis Cardinals
+Fred Dryer|DE|1975|Los Angeles Rams
+Speedy Duncan|KR, CB|1965, 1966, 1967, 1971|San Diego Chargers (1965–1967) Washington Redskins (1971)
+Billy Joe DuPree|TE|1976, 1977, 1978|Dallas Cowboys
+John Dutton|DE|1975, 1976, 1977|Baltimore Colts
+Glen Edwards|S|1975, 1976|Pittsburgh Steelers
+Cleveland Elam|DT|1976, 1977|San Francisco 49ers
+Carl Eller|DE|1968, 1969, 1970, 1971, 1973, 1974|Minnesota Vikings
+John Elliott|DT|1968, 1969, 1970|New York Jets
+Allan Ellis|CB|1977|Chicago Bears
+Ken Ellis|CB|1973, 1974|Green Bay Packers
+Willie Ellison|RB|1971|Los Angeles Rams
+Norm Evans|OT|1972, 1974|Miami Dolphins
+Mel Farr|RB|1967, 1970|Detroit Lions
+Ed Flanagan|C|1969, 1970, 1971, 1973|Detroit Lions
+Dave Foley|OT|1973|Buffalo Bills
+Tim Foley|S|1979|Miami Dolphins
+Chuck Foreman|RB|1973, 1974, 1975, 1976, 1977|Minnesota Vikings
+Dan Fouts|QB|1979, 1980, 1981, 1982, 1983, 1985|San Diego Chargers
+Doug France|OT|1977, 1978|Los Angeles Rams
+Russ Francis|TE|1977, 1978, 1979|New England Patriots
+Rocky Freitas|T|1972|Detroit Lions
+Jean Fugett|TE|1977|Washington Redskins
+Daryle Lamonica|QB|1965, 1967, 1969, 1970, 1972|Buffalo Bills (1965) Oakland Raiders (1967, 1969, 1970, 1972)
+Greg Landry|QB|1971|Detroit Lions
+MacArthur Lane|RB|1970|St. Louis Cardinals
+Jim Langer|C|1973, 1974, 1975, 1976, 1977, 1978|Miami Dolphins
+Willie Lanier|MLB|1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975|Kansas City Chiefs
+Gary Larsen|DT|1969, 1970|Minnesota Vikings
+Steve Largent|WR|1978, 1979, 1981, 1984, 1985, 1986, 1987|Seattle Seahawks
+Jack Lambert|MLB|1975, 1976, 1977, 1978, 1979, 1980, 1981, 1982, 1983|Pittsburgh Steelers
+Bob Lilly|DE, DT|1962, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973|Dallas Cowboys
+Floyd Little|RB|1968, 1969, 1970, 1971, 1973|Denver Broncos
+Larry Little|G|1969, 1971, 1972, 1973, 1974|Miami Dolphins
+James Lofton|WR|1978, 1980, 1981, 1982, 1983, 1984, 1985, 1991|Green Bay Packers (1978, 1980–1985) Buffalo Bills (1991)
+Mike Lucci|MLB|1971|Detroit Lions
+Rolland Lawrence|CB|1977|Atlanta Falcons
+Jim LeClair|LB|1976|Cincinnati Bengals
+Tom Mack|G|1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1977, 1978|Los Angeles Rams
+Jerry Mays|DE|1962, 1964, 1965, 1966, 1967, 1968, 1970|Dallas Texans (1962) Kansas City Chiefs (1964–1968, 1970)
+Ernie McMillan|OT|1965, 1967, 1969, 1970|St. Louis Cardinals
+Terry Metcalf|RB|1974, 1975, 1977|St. Louis Cardinals
+Lydell Mitchell|RB|1975, 1976, 1977|Baltimore Colts
+Jim Mitchell|TE|1969, 1972|Atlanta Falcons
+Zeke Moore|CB|1970|Houston Oilers
+Jon Morris|C|1964, 1965, 1966, 1967, 1968, 1969, 1970|Boston Patriots
+Mercury Morris|KR, RB|1971, 1972, 1973|Miami Dolphins
+Haven Moses|WR|1969, 1973|Buffalo Bills (1969) Denver Broncos (1973)
+Wayne Moore|OT|1973|Miami Dolphins
+Nat Moore|WR|1977|Miami Dolphins
+Milt Morin|TE|1968, 1971|Cleveland Browns
+Chuck Muncie|RB|1979, 1981, 1982|New Orleans Saints (1979) San Diego Chargers (1981, 1982)
+Tom Myers|S|1979|New Orleans Saints
+Chip Myers|WR|1972|Cincinnati Bengals
+Stanley Morgan|WR|1979, 1980, 1986, 1987|New England Patriots
+Jim Marsalis|CB|1969, 1970|Kansas City Chiefs
+Archie Manning|QB|1978, 1979|New Orleans Saints
+Harvey Martin|DE|1976, 1977, 1978, 1979|Dallas Cowboys
+Lawrence McCutcheon|RB|1973, 1974, 1975, 1976, 1977|Los Angeles Rams
+Terdell Middleton|RB|1978|Green Bay Packers
+Wilbert Montgomery|RB|1978, 1979|Philadelphia Eagles
+Roman Gabriel|QB|1967, 1968, 1969, 1973|Los Angeles Rams (1967–1969); Philadelphia Eagles (1973)
+Gary Garrison|OE, WR|1968, 1970, 1971, 1972|San Diego Chargers
+Walt Garrison|RB|1972|Dallas Cowboys
+Gale Gillingham|G|1969, 1970, 1971, 1973, 1974|Green Bay Packers
+John Gilliam|WR|1972, 1973, 1974, 1975|Minnesota Vikings
+Dick Gordon|WR|1970, 1971|Chicago Bears
+Cornell Green|CB, S|1965, 1966, 1967, 1971, 1972|Dallas Cowboys
+Joe Greene|DT|1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1978, 1979|Pittsburgh Steelers
+Tony Greene|S|1977|Buffalo Bills
+L. C. Greenwood|DE|1973, 1974, 1975, 1976, 1978, 1979|Pittsburgh Steelers
+Jack Gregory|DE|1969, 1972|Cleveland Browns (1969); New York Giants (1972)
+Bob Griese|QB|1970, 1971, 1973, 1974, 1977, 1978|Miami Dolphins
+Bob Grim|WR|1971|Minnesota Vikings
+Mel Gray|WR|1974, 1975, 1976, 1977|St. Louis Cardinals
+Leon Gray|T|1976, 1978, 1979, 1981|New England Patriots (1976, 1978); Houston Oilers (1979, 1981)
+Gene Hickerson|G|1965, 1966, 1967, 1968, 1969, 1970|Cleveland Browns
+Pat Haden|QB|1977|Los Angeles Rams
+John Hadl|QB|1964, 1965, 1968, 1969, 1972, 1973|San Diego Chargers (1964, 1965, 1968, 1969, 1972); Los Angeles Rams (1973)
+Chris Hanburger|LB|1966, 1967, 1968, 1969, 1972, 1973, 1974, 1975, 1976|Washington Redskins
+Cliff Harris|S|1974, 1975, 1976, 1977, 1978, 1979|Dallas Cowboys
+Franco Harris|FB|1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 1980|Pittsburgh Steelers
+James Harris|QB|1974|Los Angeles Rams
+Tommy Hart|DE|1976|San Francisco 49ers
+Jim Hart|QB|1974, 1975, 1976, 1977|St. Louis Cardinals
+Mike Haynes|CB|1976, 1977, 1978, 1979, 1980, 1982, 1984, 1985, 1986|New England Patriots (1976-1980, 1982); Los Angeles Raiders (1984-1986)
+Ted Hendricks|LB|1971, 1972, 1973, 1974, 1980, 1981, 1982, 1983|Baltimore Colts (1971–1973); Green Bay Packers (1974); Oakland/Los Angeles Raiders (1980–1983)
+Thomas Henderson|LB|1978|Dallas Cowboys
+Calvin Hill|RB|1969, 1972, 1973, 1974|Dallas Cowboys
+David Hill|TE|1978, 1979|Detroit Lions
+J. D. Hill|WR|1972|Buffalo Bills
+Tony Hill|WR|1978, 1979, 1985|Dallas Cowboys
+Winston Hill|OT|1964, 1967, 1968, 1969, 1970, 1971, 1972, 1973|New York Jets
+Ken Houston|S|1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979|Houston Oilers (1968-1972); Washington Redskins (1973-1979)
+Chuck Howley|LB|1965, 1966, 1967, 1968, 1969, 1971|Dallas Cowboys
+Marv Hubbard|FB|1971, 1972, 1973|Oakland Raiders
+Claude Humphrey|DE|1970, 1971, 1972, 1973, 1974, 1977|Atlanta Falcons
+Jim Houston|LB|1964, 1965, 1969, 1970|Cleveland Browns
+Len Hauss|C|1966, 1968, 1969, 1970, 1972|Washington Redskins
+Cedrick Hardman|DE|1971, 1975|San Francisco 49ers

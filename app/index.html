@@ -70,14 +70,14 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
 <div id="play">
   <section id="start">
     <h2>Build a team from any era</h2>
-    <p>Each spin lands on one NFL team in one era. Take one player, or a whole line, and fill all 14 positions. Players count at the level they played for that team in those years.</p>
+    <p>Each spin lands on one NFL team in one era. Take one player, or a whole line, and fill all 14 positions. Once you draft from a team, that team and that position are gone. Players count at the level they played for that team in those years.</p>
     <fieldset><legend>Sport</legend><div class="opts">
-      <label><input type="radio" name="sport" id="sport-football" checked><span>Football<small>NFL, 1980 to today</small></span></label>
+      <label><input type="radio" name="sport" id="sport-football" checked><span>Football<small>NFL, 1970 to 2026</small></span></label>
       <label><input type="radio" name="sport" id="sport-basketball" disabled><span>Basketball<small>Not built yet</small></span></label>
       <label><input type="radio" name="sport" id="sport-baseball" disabled><span>Baseball<small>Not built yet</small></span></label>
     </div></fieldset>
     <fieldset><legend>Roster interval</legend><div class="opts">
-      <label><input type="radio" name="span" id="span-10" value="10" checked><span>10 years<small>Such as the 1980s</small></span></label>
+      <label><input type="radio" name="span" id="span-10" value="10" checked><span>10 years<small>Such as the 1970s</small></span></label>
       <label><input type="radio" name="span" id="span-5" value="5"><span>5 years<small>Such as 1985–89</small></span></label>
     </div></fieldset>
     <div><button id="go" disabled>Loading rosters</button></div>
@@ -156,13 +156,14 @@ function men() {
 }
 function face(e) {
   $('wheel').style.cssText = paint(e.team); $('team').textContent = e.name; $('era').textContent = e.era;
-  $('sub').textContent = e.last - e.first + 1 < (g.span === 10 ? 10 : 5) ? `Seasons ${e.first} to ${e.last}` : '';
+  const k = Math.abs(e.schedule).toFixed(1), part = e.last - e.first + 1 < (g.span === 10 ? 10 : 5) ? `Seasons ${e.first} to ${e.last}. ` : '';
+  $('sub').textContent = part + (k === '0.0' ? 'Average schedule' : `Schedule ${k} points a game ${e.schedule > 0 ? 'tougher' : 'easier'} than average`);
 }
 function land() {
   clearInterval(timer); timer = 0; const e = at(g.spin); face(e); $('list').hidden = false; men(); $('say').textContent = `${e.name}, ${e.era}`;
 }
 function roll() {
-  const e = E.spin(pool, picks(), g.seen); g.spin = e.id; g.seen.push(e.id); save();
+  const e = E.spin(pool, picks()); g.spin = e.id; save();
   show('draft'); field();
   if (still.matches) return land();
   $('list').hidden = true; $('sub').textContent = ''; let i = 0; clearInterval(timer);
@@ -197,11 +198,11 @@ function home() {
   show('start'); field(); const b = read(KEY + '-best') || {}, t = [10, 5].filter(s => b[s] !== undefined).map(s => `${b[s]}-${17 - b[s]} with ${s}-year rosters`);
   $('best').hidden = !t.length; $('best').textContent = t.length ? `Your best: ${t.join(', ')}.` : '';
 }
-$('go').onclick = () => { const span = +document.querySelector('[name=span]:checked').value; pool = E.buildPool(data, span); g = { v: 1, span, picks: [], seen: [], spin: '' }; roll(); scrollTo(0, 0); };
+$('go').onclick = () => { const span = +document.querySelector('[name=span]:checked').value; pool = E.buildPool(data, span); g = { v: 1, span, picks: [], spin: '' }; roll(); scrollTo(0, 0); };
 $('men').onclick = e => { const b = e.target.closest('[data-man]'); if (b) take(b.dataset.man, b.dataset.type); };
 $('rate').onclick = () => { rates = !rates; write(KEY + '-rates', rates); men(); };
 $('again').onclick = reset;
-$('undo').onclick = () => { const [, spin] = g.picks.pop(); if (g.picks.length < 13 && g.seen[g.seen.length - 1] !== spin) g.seen.pop(); g.spin = spin; save(); show('draft'); field(); land(); };
+$('undo').onclick = () => { const [, spin] = g.picks.pop(); g.spin = spin; save(); show('draft'); field(); land(); };
 field();
 (async () => {
   try {
@@ -212,8 +213,9 @@ field();
   } catch { $('go').textContent = 'Rosters did not load. Reload the page.'; return; }
   const m = data.meta, day = new Date(m.through + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   $('how').innerHTML = `<p>A rating uses a player's best three seasons with that team in that era, so the same player can be a star for one team and a poor pick for another. Fewer than three seasons counts for a bit less. Each season is compared with others from its own time.</p>
-  <p>Season values come from published season values for most quarterbacks, backs and receivers. For defenders and linemen no public season value exists, so they are estimated from career value, Pro Bowls and, from 1999 on, season stats. Lines are rated on rushing yards per carry, sack rate and the men on them.</p>
-  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since 1980. We measured how much strength at each position moved a team's average margin; on seasons held out of the fit it missed by about ${m.fit.miss} points a game. Your 17 opponents are drawn from the ${m.last} teams, at their strength through ${day}.</p>
+  <p>Ratings count strength of competition. For every season we work out how good each team's offense and defense were from all the scores, then how good the opponents on each schedule were. Offensive players gain or lose for the defenses they faced, and defenders for the offenses they faced. The stats shown are the real totals, not adjusted.</p>
+  <p>Season values come from published season values for most quarterbacks, backs and receivers. For defenders and linemen no public season value exists, so they are estimated from career value, Pro Bowls and, from 1999 on, season stats. Lines are rated on rushing yards per carry, sack rate and the men on them. Before 1978 there are no team sack numbers, so lines use points scored and allowed instead.</p>
+  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since 1970. We measured how much strength at each position moved a team's average margin; on seasons held out of the fit it missed by about ${m.fit.miss} points a game. Your 17 opponents are drawn from the ${m.last} teams, at their strength through ${day}.</p>
   <p>Rosters, stats and scores: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0) and <a href="https://github.com/ColeBallard/nfl-data">ColeBallard/nfl-data</a>. Season lines for skill players and career values originate with <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>. Pro Bowls: <a href="https://en.wikipedia.org/wiki/Lists_of_Pro_Bowl_players">Wikipedia</a> (CC BY-SA 4.0).</p>`;
   $('go').disabled = false; $('go').textContent = 'Spin the first team';
   const old = read(KEY);

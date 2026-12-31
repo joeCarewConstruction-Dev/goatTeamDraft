@@ -54,6 +54,8 @@
       const seasons = [...e.seasons].sort(), count = {};
       for (const y of seasons) { const n = nameIn(meta.names[e.team], y); count[n] = (count[n] || 0) + 1; }
       e.name = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+      const sos = (meta.schedule[e.team] || []).filter(x => e.seasons.has(x[0])).map(x => x[1]);
+      e.schedule = sos.length ? sos.reduce((a, x) => a + x, 0) / sos.length : 0;   // opponents, in points a game against average
       e.first = seasons[0]; e.last = seasons[seasons.length - 1];
       e.era = span === 10 ? `${e.from}s` : `${e.from}–${String(Math.min(e.from + 4, meta.last)).slice(2)}`;
       e.players.sort((a, b) => b.rating - a.rating || b.value - a.value);
@@ -67,13 +69,11 @@
   const openTypes = picks => [...new Set(SLOTS.filter(s => !picks[s.id]).map(s => s.type))];
   const optionsFor = (e, open) => [e.units.OL, e.units.DL, ...e.players].filter(p => p.types.some(t => open.includes(t)));
 
-  // A random team and era that has not come up yet and has someone for an open position.
-  function spin(pool, picks, seen, rnd = Math.random) {
+  // A random team and era with someone for an open position. A team that has been drafted from is out, in every era.
+  function spin(pool, picks, rnd = Math.random) {
     const open = openTypes(picks);
-    const taken = new Set(Object.values(picks).map(p => p.id));
-    const ok = pool.filter(e => optionsFor(e, open).some(p => !taken.has(p.id)));
-    const fresh = ok.filter(e => !seen.includes(e.id));
-    const from = fresh.length ? fresh : ok;
+    const used = new Set(Object.values(picks).map(p => p.id.slice(0, p.id.indexOf('|')).replace(/\d+$/, '')));
+    const from = pool.filter(e => !used.has(e.team) && optionsFor(e, open).length);
     return from[Math.floor(rnd() * from.length)];
   }
 
@@ -88,7 +88,7 @@
       return { slot: s, pick: p, points: meta.points[s.type] * (p.value - meta.base[s.type]) / share };
     });
     const sum = parts.reduce((a, x) => a + x.points, 0);
-    const margin = 20 * Math.tanh(sum / 20);      // no team since 1980 has averaged a margin above about 20
+    const margin = 20 * Math.tanh(sum / 20);      // no team since 1970 has averaged a margin above about 20
     const rnd = seeded(SLOTS.map(s => picks[s.id].id).join());
     const order = Object.keys(meta.today).sort().map(t => [rnd(), t]).sort((a, b) => a[0] - b[0]).slice(0, 17).map(x => x[1]);
     const games = order.map((t, i) => { const home = i % 2 === 0; return { week: i + 1, team: t, home, p: winProb(margin - meta.today[t][0] + (home ? 1.5 : -1.5)) }; });

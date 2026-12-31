@@ -5,13 +5,16 @@ cd "$(dirname "$0")/.."; mkdir -p .cache; cd .cache
 LAST=2026
 NFL=https://github.com/nflverse/nflverse-data/releases/download
 LIST=$(mktemp); get() { printf 'url = "%s"\noutput = "%s"\n' "$1" "$2" >> "$LIST"; }
-for y in $(seq 1966 $LAST); do get "$NFL/rosters/roster_$y.csv" "r$y.csv"; done
+for y in $(seq 1960 $LAST); do get "$NFL/rosters/roster_$y.csv" "r$y.csv"; done
 for y in $(seq 1999 $LAST); do get "$NFL/stats_player/stats_player_reg_$y.csv" "s$y.csv"; done
 for y in $(seq 2012 $LAST); do get "$NFL/snap_counts/snap_counts_$y.csv" "n$y.csv"; done
 for y in $(seq 2024 $LAST); do get "$NFL/stats_player/stats_player_week_$y.csv" "w$y.csv"; done
 get "$NFL/draft_picks/draft_picks.csv" draft_picks.csv
 get https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv games.csv
 get https://raw.githubusercontent.com/ColeBallard/nfl-data/main/historical-game-stats.csv teamgames.csv
+# the 1970s: draft results with career values, and season lines
+for y in $(seq 1960 1979); do get "https://raw.githubusercontent.com/brucegav/nfl-eaep-analysis/main/data/draft/draft_$y.csv" "dr$y.csv"; done
+for f in legacy_offense_seasons legacy_defense_games; do get "https://raw.githubusercontent.com/Jonathan94110/fantasy-decade-top-100-/main/sources/$f.csv" "$f.csv"; done
 curl -fsSL --retry 3 --parallel --parallel-max 8 -K "$LIST"; rm "$LIST"
 # season lines for quarterbacks, backs and receivers
 for r in NFL-Jim-Trivia-Data nfl-jim-trivia-final; do

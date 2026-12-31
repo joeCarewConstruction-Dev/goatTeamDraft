@@ -9,9 +9,10 @@ import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / '.cache'
-FIRST, LAST = 1980, 2026
+FIRST, LAST = 1970, 2026                        # eras on the wheel
+HIST = 1960                                      # careers are followed from here, so older players scale correctly
 FULL = {1982: 9, 1987: 12}                      # strike-shortened seasons
-N = lambda y: FULL.get(y, 16 if y < 2021 else 17)
+N = lambda y: FULL.get(y, 14 if y < 1978 else 16 if y < 2021 else 17)
 
 def norm(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
@@ -20,7 +21,7 @@ def norm(s):
 
 # ---------- franchises ----------
 ALIAS = dict(GNB='GB', KAN='KC', NWE='NE', NOR='NO', SFO='SF', TAM='TB', SDG='LAC', SD='LAC', LVR='LV', LAR='LAR',
-             ARZ='ARI', BLT='BAL', CLV='CLE', HST='HOU', PHO='ARI', RAM='LAR', LA='LAR', SL='LAR', RAI='LV', OAK='LV')
+             ARZ='ARI', BLT='BAL', CLV='CLE', HST='HOU', PHO='ARI', RAM='LAR', LA='LAR', SL='LAR', RAI='LV', OAK='LV', BOS='NE')
 def fran(code, y):
     if code == 'STL': return 'ARI' if y < 1988 else 'LAR'
     if code == 'BAL' and y < 1984: return 'IND'
@@ -33,18 +34,19 @@ NAMES = {
  'LV': [(1981, 'Oakland Raiders'), (1994, 'Los Angeles Raiders'), (2019, 'Oakland Raiders'), (9999, 'Las Vegas Raiders')],
  'LAR': [(1994, 'Los Angeles Rams'), (2015, 'St. Louis Rams'), (9999, 'Los Angeles Rams')],
  'LAC': [(2016, 'San Diego Chargers'), (9999, 'Los Angeles Chargers')],
+ 'NE': [(1970, 'Boston Patriots'), (9999, 'New England Patriots')],
  'WAS': [(2019, 'Washington Redskins'), (2021, 'Washington Football Team'), (9999, 'Washington Commanders')],
  'ATL': 'Atlanta Falcons', 'BAL': 'Baltimore Ravens', 'BUF': 'Buffalo Bills', 'CAR': 'Carolina Panthers', 'CHI': 'Chicago Bears',
  'CIN': 'Cincinnati Bengals', 'CLE': 'Cleveland Browns', 'DAL': 'Dallas Cowboys', 'DEN': 'Denver Broncos', 'DET': 'Detroit Lions',
  'GB': 'Green Bay Packers', 'HOU': 'Houston Texans', 'JAX': 'Jacksonville Jaguars', 'KC': 'Kansas City Chiefs', 'MIA': 'Miami Dolphins',
- 'MIN': 'Minnesota Vikings', 'NE': 'New England Patriots', 'NO': 'New Orleans Saints', 'NYG': 'New York Giants', 'NYJ': 'New York Jets',
+ 'MIN': 'Minnesota Vikings', 'NO': 'New Orleans Saints', 'NYG': 'New York Giants', 'NYJ': 'New York Jets',
  'PHI': 'Philadelphia Eagles', 'PIT': 'Pittsburgh Steelers', 'SEA': 'Seattle Seahawks', 'SF': 'San Francisco 49ers', 'TB': 'Tampa Bay Buccaneers'}
 def tname(f, y):
     v = NAMES[f]
     return v if isinstance(v, str) else next(n for lim, n in v if y <= lim)
 BYNAME = {}
 for f in NAMES:
-    for y in range(1978, LAST + 1): BYNAME[(tname(f, y), y)] = f
+    for y in range(FIRST, LAST + 1): BYNAME[(tname(f, y), y)] = f
 
 # ---------- positions ----------
 GROUP = {}
@@ -54,7 +56,7 @@ for g, ps in dict(QB='QB', RB='RB HB FB', WR='WR', TE='TE', OL='OL T OT G OG C L
 
 # ---------- rosters ----------
 rows = []
-for y in range(1966, LAST + 1):
+for y in range(HIST, LAST + 1):
     d = pd.read_csv(C / f'r{y}.csv', dtype=str)
     d = d[~d.status.isin(['CUT', 'DEV', 'UFA', 'RFA', 'NWT', 'RET'])]
     for r in d.itertuples():
@@ -73,7 +75,7 @@ gid = R[R.gid != ''].groupby('pid').gid.first().to_dict()
 pid_of_gid = {v: k for k, v in gid.items()}
 fam = {'OL': 'OL', 'DL': 'F', 'LB': 'F', 'DB': 'DB', 'QB': 'QB', 'RB': 'RB', 'WR': 'WR', 'TE': 'TE'}
 # names the roster files spell differently
-NICK = {'edtootalljones': 'tootalljones', 'patricksurtain': 'patsurtain', 'matthewjudon': 'mattjudon', 'bertrandberry': 'bertberry', 'shaquilleleonard': 'dariusleonard',
+NICK = {'ronnieshanklin': 'ronshanklin', 'thomashenderson': 'tomhenderson', 'lorenzowhite': 'edwhite', 'edtootalljones': 'tootalljones', 'patricksurtain': 'patsurtain', 'matthewjudon': 'mattjudon', 'bertrandberry': 'bertberry', 'shaquilleleonard': 'dariusleonard',
         'rodcoleman': 'roderickcoleman', 'jeremiahratliff': 'jayratliff', 'saucegardner': 'ahmadgardner', 'williamgay': 'billgay'}
 people = {k: v for k, v in R.groupby('pid')}
 first_year = R.groupby('pid').y.min().to_dict()
@@ -92,7 +94,7 @@ for line in (ROOT / 'data/pro_bowls.txt').read_text().splitlines():
     for part in re.sub(r'[†‡]', '', yrs).split(','):
         m = re.findall(r'\d{4}', part)
         if m: ys |= set(range(int(m[0]), int(m[-1]) + 1))
-    ys = {y for y in ys if FIRST <= y <= LAST}
+    ys = {y for y in ys if HIST <= y <= LAST}
     if not ys: continue
     cand = [p for p in by_name[norm(nm)] | by_name[NICK.get(norm(nm), '-')] if any(fam.get(x) in g for x in people[p].g)]
     cand = [(len(ys & set(people[p].y)), p) for p in cand]
@@ -111,12 +113,30 @@ for r in D.itertuples():
     if p:
         if r.w_av == r.w_av: W[p] = float(r.w_av)
 
+for y in range(HIST, 1980):
+    for r in pd.read_csv(C / f'dr{y}.csv').itertuples():
+        nm = re.sub(r'\s+HOF$', '', str(r.Player)); g = GROUP.get({'B': 'RB', 'FL': 'WR', 'E': 'WR', 'SE': 'WR'}.get(r.Pos, r.Pos))
+        c = [q for q in by_name[norm(nm)] if abs(first_year[q] - y) <= 2]
+        if len(c) > 1: c = [q for q in c if fam.get(people[q].g.mode()[0]) == fam.get(g)]
+        if len(c) == 1 and r.wAV == r.wAV: W.setdefault(c[0], float(r.wAV))
+
 # ---------- season stats ----------
 ST = {}
 for y in range(1999, LAST + 1):
     for r in pd.read_csv(C / f's{y}.csv').to_dict('records'):
         ST[(r['player_id'], y)] = {k: (0 if v != v else v) for k, v in r.items() if not isinstance(v, str)}
         ST[(r['player_id'], y)]['team'] = fran(r['recent_team'], y) if isinstance(r['recent_team'], str) else None
+
+# every quarterback, back and receiver with a stat before 1999; two-team seasons are one line
+LEG = defaultdict(list); RUSH = defaultdict(lambda: [0, 0])
+for r in pd.read_csv(C / 'legacy_offense_seasons.csv').fillna({'team': ''}).to_dict('records'):
+    y = r['season']
+    if y < HIST: continue
+    ts = [fran(t, y) for t in r['team'].split('/')]
+    o = {k: (r[k] if isinstance(r[k], (int, float)) and r[k] == r[k] else 0) for k in ('passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds')}
+    o.update(passing_interceptions=r['interceptions'] if r['interceptions'] == r['interceptions'] else 0, teams=ts)
+    LEG[(norm(r['name']), y, GROUP.get(r['position']))].append(o)
+    if len(ts) == 1 and r['carries'] == r['carries']: RUSH[(ts[0], y)][0] += r['carries']; RUSH[(ts[0], y)][1] += r['rushing_yards']
 
 # skill players: per-team season lines with season value
 Z = pd.read_pickle(C / 'zb.pkl')
@@ -146,7 +166,8 @@ def stat_value(s, g):
     if g == 'DL': v = .09*s['def_tackles_solo'] + .85*s['def_sacks'] + .12*s['def_qb_hits'] + .25*s['def_tackles_for_loss'] + .6*s['def_fumbles_forced'] + .2*s['def_pass_defended']
     elif g == 'LB': v = .07*s['def_tackles_solo'] + .75*s['def_sacks'] + .1*s['def_qb_hits'] + .2*s['def_tackles_for_loss'] + .5*s['def_fumbles_forced'] + .3*s['def_pass_defended'] + 1*s['def_interceptions']
     elif g == 'DB': v = .05*s['def_tackles_solo'] + .5*s['def_sacks'] + .5*s['def_fumbles_forced'] + .25*s['def_pass_defended'] + .75*s['def_interceptions']
-    elif g == 'QB': v = max(0, (s['passing_yards'] + 20*s['passing_tds'] - 45*s['passing_interceptions'] - s['sack_yards_lost']*0 + .8*s['rushing_yards'] + 15*s['rushing_tds'])/320)
+    elif g == 'QB': v = max(0, (s['passing_yards'] + 20*s['passing_tds'] - 45*s['passing_interceptions'] + .8*s['rushing_yards'] + 15*s['rushing_tds'])/320)
+    elif g == 'TE': v = 1.5 + (s['receiving_yards'] + 12*s['receiving_tds'])/90        # blocking counts too
     else: v = (s['rushing_yards'] + s['receiving_yards'] + 12*(s['rushing_tds'] + s['receiving_tds']))/115
     return v
 
@@ -154,9 +175,8 @@ def stat_value(s, g):
 V = {}                                           # (pid, y, team) -> dict
 season_vals = {}
 for pid, d in people.items():
-    d = d[d.y >= FIRST]
-    if d.empty: continue
-    g = d.g.mode()[0]; f0 = first_year[pid]; nseas = people[pid].y.nunique()
+    if d.y.max() < FIRST: continue
+    g = d[d.y >= FIRST].g.mode()[0]; f0 = first_year[pid]; nseas = people[pid].y.nunique()
     vals, src = {}, {}
     for y, dd in d.groupby('y'):
         ts = list(dd.t); nn = dd.nn.iloc[0]; per = {}
@@ -167,20 +187,27 @@ for pid, d in people.items():
         if per:
             for t, (v, o) in per.items(): V[(pid, y, t)] = dict(v=v, s=o, pb=int(o.get('pb', 0) or y in PB.get(pid, ())), fixed=1)
             continue
-        s = ST.get((gid.get(pid), y)); pb = y in PB.get(pid, ())
-        if y >= 1999 and g != 'OL':
+        s = ST.get((gid.get(pid), y))
+        if y < 1999 and g in ('QB', 'RB', 'WR', 'TE'):
+            c = [o for q in ((g,) if g in ('QB', 'RB') else (g, 'TE' if g == 'WR' else 'WR')) for o in LEG.get((nn, y, q), []) if set(o['teams']) & set(ts)]
+            s = c[0] if c else None
+            if s: ts = [t for t in ts if t in s['teams']]
+        pb = y in PB.get(pid, ())
+        if (y >= 1999 or g in ('QB', 'RB', 'WR', 'TE')) and g != 'OL':
             v = stat_value(s, g) * 16 / N(y) if s else 0
-            if s is None and not pb: continue
-            if s and s['team'] in ts: ts = [s['team']]
+            if s is None and not pb:
+                if g != 'TE' or y >= 1999: continue
+                v = 3 * arc(y - f0) * min(1, .25 + nseas / 9) * (1 if pid in W else .7)      # blockers often have no published line
+            if s and s.get('team') in ts: ts = [s['team']]
         else:
             v = 7 * arc(y - f0) * min(1, .25 + nseas / 9) * (1 if pid in W else .75)
             if y >= 2012: v *= .15 + SNAP.get((nn, y), 0)
-        if pb: v = max(v * 1.35, 8.5) if y >= 1999 and g != 'OL' else max(v, 6) * 1.9
-        v = min(v, 21 if pid in W else 17)        # no published career value to check against: be cautious
+        if pb: v = max(v * 1.35, 7 if g == 'TE' else 8.5) if (y >= 1999 or s) and g != 'OL' else max(v, 6) * 1.9
+        v = min(v, 40 if pid in W else 17)        # no published career value to check against: be cautious
         for t in ts: V[(pid, y, t)] = dict(v=v / len(ts) ** .5, s=s or {}, pb=int(pb), fixed=0)
         vals[y] = v
     # scale the estimated seasons so the career adds up to the published career value
-    if vals and pid in W and f0 >= 1980:
+    if vals and pid in W and f0 > HIST:
         fixed = [x['v'] for k, x in ((k, V[k]) for k in [(pid, y, t) for y in d.y.unique() for t in d[d.y == y].t] if k in V) if x['fixed']]
         ws = sorted(list(vals.values()) + fixed, reverse=True)
         tot = sum(v * max(0, 1 - .05 * i) for i, v in enumerate(ws))
@@ -189,6 +216,8 @@ for pid, d in people.items():
         for y in vals:
             for t in d[d.y == y].t:
                 if (pid, y, t) in V: V[(pid, y, t)]['v'] = min(21, V[(pid, y, t)]['v'] * c)
+
+for x in V.values(): x['v'] = min(x['v'], 22)
 
 # ---------- line units, from team rushing and sack numbers ----------
 def two(s):
@@ -217,7 +246,11 @@ for y in range(2024, LAST + 1):
         for f, pre in ((fran(t, y), ''), (fran(o, y), 'o')):
             x = T[(f, y)]
             for k, c in (('ra', 'carries'), ('ry', 'rushing_yards'), ('sa', 'sacks_suffered'), ('pa', 'attempts')): x[pre + k] += d[c].sum()
-U = pd.DataFrame([dict(t=t, y=y, ypc=x['ry']/max(1, x['ra']), sr=-x['sa']/max(1, x['sa']+x['pa']), oypc=-x['ory']/max(1, x['ora']), osr=x['osa']/max(1, x['osa']+x['opa']))
+# before 1978: rushing from the player lines, and points scored and allowed in place of sacks
+PTS = defaultdict(lambda: [0, 0]); allowed = pd.read_csv(C / 'legacy_defense_games.csv')
+for r in allowed[allowed.season.between(FIRST, 1977)].itertuples():
+    PTS[(fran(r.team, r.season), r.season)][1] += r.points_allowed; PTS[(fran(r.opponent, r.season), r.season)][0] += r.points_allowed
+U = pd.DataFrame([dict(t=t, y=y, ypc=RUSH[(t, y)][1]/max(1, RUSH[(t, y)][0]), sr=f, oypc=-a, osr=-a) for (t, y), (f, a) in PTS.items()] + [dict(t=t, y=y, ypc=x['ry']/max(1, x['ra']), sr=-x['sa']/max(1, x['sa']+x['pa']), oypc=-x['ory']/max(1, x['ora']), osr=x['osa']/max(1, x['osa']+x['opa']))
                   for (t, y), x in T.items() if x['ra'] > 100])
 print('team seasons', len(U), U.groupby('y').size().loc[lambda s: s < 28].to_dict())
 people_by_ty = defaultdict(list)
@@ -257,10 +290,10 @@ def line(s, g):
 out = {'players': [], 'units': [], 'first': FIRST, 'last': LAST}
 agg = defaultdict(list)
 for (p, y, t), x in V.items():
-    if p in SLOT and (x['v'] >= 1 or x['pb']): agg[(p, t)].append((y, x))
+    if y >= FIRST and p in SLOT and (x['v'] >= 1 or x['pb']): agg[(p, t)].append((y, x))
 for (p, t), L in agg.items():
     L.sort(key=lambda z: z[0])
-    if max(x['v'] for _, x in L) < 3: continue
+    if max(x['v'] for _, x in L) < (1.5 if grp[p] == 'TE' else 3): continue
     out['players'].append([nm_of[p], t, SLOT[p], [[y, round(float(x['v']), 1), x['pb'], line(x['s'], grp[p])] for y, x in L]])
 last = lambda n: n
 for (t, y), r in sorted(unit.items()):
