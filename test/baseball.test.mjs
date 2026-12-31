@@ -20,6 +20,14 @@ test('a star marks players honored in half or more of their seasons with the tea
   for (const [id, n] of [['NYY1920', 'Babe Ruth'], ['DET1910', 'Ty Cobb'], ['MIN1910', 'Walter Johnson'], ['ATL1990', 'Greg Maddux'], ['NYY2000', 'Mariano Rivera'], ['PIT2020', 'Paul Skenes'], ['STL1980', 'Vince Coleman']]) assert.ok(find(id, n).star, n);
   for (const [id, n] of [['ATL1990', 'Jeff Blauser'], ['NYY1920', 'Lou Gehrig']]) assert.ok(!find(id, n).star, n);
 });
+test('the Negro Leagues are in, on the same scale', () => {
+  assert.ok(find('HG1940', 'Josh Gibson', 'C').rating >= 90); assert.ok(find('KCM1940', 'Satchel Paige', 'SP').rating >= 85); assert.ok(find('HG1930', 'Buck Leonard', '1B').star); assert.ok(find('ABC1920', 'Oscar Charleston', 'CF').rating >= 90);
+  assert.equal(team('BEG1940').name, 'Baltimore Elite Giants'); assert.equal(team('SLS1920').name, 'St. Louis Stars');
+  const own = new Set(data.meta.negro); assert.ok(!Object.keys(data.meta.today).some(t => own.has(t)));      // opponents are today's teams
+  for (const e of pools[5].filter(e => own.has(e.team))) { assert.ok(e.first >= 1920 && e.last <= 1948); assert.ok(!e.name.includes('/')); }
+  const share = f => { const p = pools[10].filter(f).flatMap(e => e.players); return p.filter(x => x.rating >= 90).length / p.length; };
+  assert.ok(Math.abs(share(e => own.has(e.team)) - share(e => !own.has(e.team) && e.from >= 1920 && e.from <= 1940)) < .04);
+});
 test('a win of value counts about the same from a starter, a reliever or a hitter', () => {
   const each = t => data.meta.points[t] / E.SLOTS.filter(s => s.type === t).length;
   for (const t of ['SP', 'MR', 'CL']) assert.ok(each(t) / each('CF') > .8 && each(t) / each('CF') < 1.4, t);
@@ -31,7 +39,7 @@ test('the wheel covers 1910 to 2026, under the names of the time', () => {
 test('every team and era has someone at nearly every spot', () => {
   const thin = [];
   for (const s of [5, 10]) for (const e of pools[s]) for (const t of E.TYPES) if (!E.optionsFor(e, [t]).length) thin.push(e.id + ' ' + t);
-  assert.ok(thin.length < 120, thin.join());
+  assert.ok(thin.length < 270, thin.join());
 });
 test('drafts always finish, and 162 games are played', () => {
   for (const s of [5, 10]) for (let i = 0; i < 100; i++) {

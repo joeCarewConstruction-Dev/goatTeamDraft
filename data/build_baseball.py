@@ -20,8 +20,16 @@ short = lambda s: re.sub(r'\s+(jr|sr|ii|iii|iv)$', '', norm(s)).replace(' ', '')
 # ---------- franchises ----------
 FR = dict(LAA='ANA', CAL='ANA', OAK='ATH', MIA='FLA', MON='WSN', TBR='TBD', WSA='TEX')
 fr = lambda c: FR.get(c, c)
-Tm = lah('Teams'); Tm = Tm[(Tm.yearID >= FIRST) & Tm.lgID.isin(['AL', 'NL'])]      # the Federal League and the Negro Leagues are not covered: our game scores leave them out, so schedules cannot be rated
-Tm["t"] = Tm.franchID.map(lambda f: 'ATH' if f == 'OAK' else f)
+NEGRO = ['NNL', 'ECL', 'ANL', 'EWL', 'NSL', 'NN2', 'NAL']      # the seven Negro Leagues of 1920 to 1948 that count as major leagues
+Tm = lah('Teams'); Tm = Tm[(Tm.yearID >= FIRST) & Tm.lgID.isin(['AL', 'NL'] + NEGRO) & Tm.R.notna()]      # not the Federal League: our game scores leave it out
+Tm["t"] = Tm.franchID.map(lambda f: {'OAK': 'ATH', 'BG1': 'BG2'}.get(f, f))      # two entries for one Bacharach Giants club
+# Negro Leagues box scores are still being found, so stats and season runs cover only some games. Count those games, not the ones in the standings.
+WAR = pd.read_csv(C / 'neil/jeffbagwell_war_historical_2025.csv', low_memory=False); found = WAR[WAR.lg_ID.isin(NEGRO)].groupby(['team_ID', 'year_ID']).sched.max()
+alias = {'ACB': 'AC', 'ACG': 'AG', 'SOX': 'BBS', 'CC2': 'CAG', 'CIC': 'CC' , 'HSS': 'HAR', 'TIC': 'TC'}; code = lambda b, y: next((c for c in (b, alias.get(b), 'IC' if b == 'CIC' else None) if (c, y) in found.index), None)
+Tm['br'] = [code(b, y) if l in NEGRO else None for b, y, l in zip(Tm.teamIDBR, Tm.yearID, Tm.lgID)]; Tm = Tm[~Tm.lgID.isin(NEGRO) | Tm.br.notna()]
+Tm['G'] = [found[(b, y)] if isinstance(b, str) else g for b, y, g in zip(Tm.br, Tm.yearID, Tm.G)]
+# A team needs 60 such games in a five-year span. That drops clubs known from a few weeks of play.
+Tm = Tm[~Tm.lgID.isin(NEGRO) | (Tm.G.groupby([Tm.t, Tm.yearID // 5]).transform('sum') >= 60)]; Ng = Tm[Tm.lgID.isin(NEGRO)].groupby(['t', 'yearID'])[['G']].sum()
 TEAM = {(r.teamID, r.yearID): r.t for r in Tm.itertuples()}
 names = {}
 for t, d in Tm.sort_values('yearID').groupby('t'):
@@ -48,18 +56,50 @@ for y, d in S.groupby('y'):
     z = np.linalg.solve(M.T @ M + 20 * np.eye(2 * n), M.T @ (d.pf - d.pf.mean()).values)
     for q, t in enumerate(ts): SOS[(t, y)] = (z[n:][j[i == q]].mean(), z[:n][j[i == q]].mean())
 margin = (S.pf - S.pa).groupby([S.t, S.y]).mean(); games = S.groupby(['t', 'y']).size()
+# The Negro Leagues, in a pool of their own. Retrosheet has nearly every league score from 1935 on. Where it does not, each league is taken as a balanced schedule, using season runs.
+v = pd.read_csv(C / 'nlgames/gameinfo.csv', low_memory=False); v = v[v.gametype.str.lower().eq('regular')]; v['y'] = v.date // 10000
+RS = {(r.teamIDretro, r.yearID): r.t for r in Tm[Tm.lgID.isin(NEGRO)].itertuples()}
+a = pd.DataFrame([(y, t, o, p, q) for y, h, w, p, q in zip(v.y, v.visteam, v.hometeam, v.vruns, v.hruns) for t, o, p, q in ((h, w, p, q), (w, h, q, p))], columns=['y', 't', 'opp', 'pf', 'pa'])
+for (y, lg), d in Tm[Tm.lgID.isin(NEGRO)].groupby(['yearID', 'lgID']):
+    k = d.G / (d.G + 20); av = d.R.sum() / d.G.sum(); off, dfn = (d.R / d.G - av) * k, (av - d.RA / d.G) * k
+    for q in d.index: o = d.index != q; SOS[(d.t[q], y)] = tuple(np.average(z[o], weights=d.G[o]) if o.any() else 0. for z in (dfn, off))
+real = 0
+for y, d in a.groupby('y'):
+    ts = sorted(set(d.t)); n = len(ts); i = d.t.map(ts.index).values; j = d.opp.map(ts.index).values; k = np.arange(len(d)); M = np.zeros((len(d), 2 * n)); M[k, i] = 1; M[k, n + j] = -1
+    z = np.linalg.solve(M.T @ M + 20 * np.eye(2 * n), M.T @ (d.pf - d.pf.mean()).values)
+    for q, c in enumerate(ts):
+        t = RS.get((c, y))
+        if t and (i == q).sum() >= .7 * Ng.G[(t, y)]: SOS[(t, y)] = (z[n:][j[i == q]].mean(), z[:n][j[i == q]].mean()); real += 1
+print('Negro Leagues team seasons', len(Ng), 'with their own game scores', real)
+games = pd.concat([games, Ng.G]).rename_axis(['t', 'y'])
 print('team seasons', len(margin), 'games', games.xs(LAST, level='y').min(), games.xs(LAST - 1, level='y').min())
 
 # ---------- WAR ----------
 # To 2024: Neil Paine's average of Baseball-Reference and FanGraphs, split by team.
-N = pd.read_csv(C / 'neil/jeffbagwell_war_historical_2025.csv', low_memory=False); N = N[N.year_ID.between(FIRST, LAST - 2) & N.franch_ID.isin(set(names))]
+N = WAR[WAR.year_ID.between(FIRST, LAST - 2) & WAR.lg_ID.isin(['AL', 'NL'] + NEGRO)]
+# Negro Leagues rows: Lahman's franchises, and its games by position, which this file leaves out.
+BR = {(r.br, r.yearID): r.t for r in Tm[Tm.lgID.isin(NEGRO)].itertuples()}; own = N.lg_ID.isin(NEGRO)
+N.loc[own, 'franch_ID'] = [BR.get(k) for k in zip(N.team_ID[own], N.year_ID[own])]
+N = N[~own | np.array([k in Ng.index for k in zip(N.franch_ID, N.year_ID)])].copy(); own = N.lg_ID.isin(NEGRO); k = N.sched[own] / [Ng.G[z] for z in zip(N.franch_ID[own], N.year_ID[own])]
+for c in ('bwar162', 'bat162', 'bsr162', 'rep162', 'pwar162'): N.loc[own, c] *= k
 FIELD = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH']
 W = pd.DataFrame(dict(pid=N.key_bbref, name=N.player_name, y=N.year_ID, t=N.franch_ID, pa=N.pa, bat=N.bwar162, stick=(N.bat162 + N.bsr162 + N.rep162 - 17.5 * N.pa / 650) / RPW,
                       ip=N.innings, gp=N.g_pitch.fillna(0), gs=N.starts.fillna(0), pit=N.pwar162, **{f: N[f'gms_{f}'].fillna(0) for f in FIELD}))
 W = W.groupby(['pid', 'y', 't'], as_index=False).agg({**{c: 'sum' for c in W.columns if c not in ('pid', 'y', 't', 'name')}, 'name': 'first'})
 
 # The last two seasons: FanGraphs WAR. It gives a traded player one total, shared here by games for each team.
-P25 = lah('People').set_index('playerID'); full = (P25.nameFirst.fillna('') + ' ' + P25.nameLast.fillna('')).to_dict()
+P25 = lah('People').set_index('playerID'); PID = {b: p for p, b in P25.bbrefID.dropna().items()}; ap = lah('Appearances'); ap = ap[ap.lgID.isin(NEGRO)]; ap['t'] = [TEAM.get(k) for k in zip(ap.teamID, ap.yearID)]
+ap = ap.dropna(subset='t').groupby(['playerID', 'yearID', 't']).sum(numeric_only=True); m = np.array([k in Ng.index for k in zip(W.t, W.y)])
+by = defaultdict(set); known = {k[0] for k in ap.index}; votes = defaultdict(lambda: defaultdict(int))      # men whose code differs between the two sources: match on name, team and year
+nm_ = (P25.nameFirst.fillna('') + ' ' + P25.nameLast.fillna('')).map(short)
+for p, y, t in ap.index: by[(nm_.get(p, ''), y, t)].add(p)
+for p, x, y, t in zip(W.pid[m], W.name[m], W.y[m], W.t[m]):
+    if PID.get(p, p) not in known and len(by[(short(x), y, t)]) == 1: votes[p][next(iter(by[(short(x), y, t)]))] += 1
+PID.update({p: max(v, key=v.get) for p, v in votes.items()})
+at = ap.reindex(pd.MultiIndex.from_arrays([[PID.get(p, p) for p in W.pid[m]], W.y[m], W.t[m]])); print('Negro Leagues player seasons', m.sum(), 'without games by position', at.G_all.isna().sum())
+for f in FIELD: W.loc[m, f] = at['G_' + f.lower()].fillna(0).values
+W = W[~m | (W.pa >= 40) | (W.ip >= 20)]      # a handful of games says too little
+full = (P25.nameFirst.fillna('') + ' ' + P25.nameLast.fillna('')).to_dict()
 FGC = lambda k, y: pd.DataFrame(json.load(open(K / f'fg/{k}_{y}.json'))['rows'])
 def stem(name): p = norm(re.sub(r'\s+(Jr\.?|Sr\.?|II|III|IV)$', '', name)).split(); p = p[:1] + [x for x in p[1:] if len(x) > 1]; return (''.join(p[1:])[:5] + p[0][:2]) if len(p) > 1 else ''
 def recent(y):
@@ -114,11 +154,11 @@ assert set(W.t) == set(names), set(W.t) ^ set(names)
 
 # ---------- box score lines and All-Stars ----------
 def lines(f, cols):
-    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'])].copy(); d['t'] = [TEAM[k] for k in zip(d.teamID, d.yearID)]
+    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'] + NEGRO)].copy(); d['t'] = [TEAM.get(k) for k in zip(d.teamID, d.yearID)]; d = d.dropna(subset='t')
     return {k: list(map(int, v)) for k, v in zip(d.groupby(['playerID', 'yearID', 't']).groups, d.groupby(['playerID', 'yearID', 't'])[cols].sum().values)}
 BL, PL = lines('Batting', ['AB', 'H', 'HR', 'RBI', 'SB']), lines('Pitching', ['W', 'L', 'SV', 'IPouts', 'ER', 'SO'])
 key = {(i, y): 1 for i, y in zip(*[lah('AllstarFull')[c] for c in ('playerID', 'yearID')])}; s26 = pd.read_csv(K / f'supp_AllstarFull_{LAST}.csv'); key.update({(i, LAST): 1 for i in s26.playerID})
-bb = {**{r.playerID: r.bbrefID for r in P25.reset_index().itertuples() if isinstance(r.bbrefID, str)}}; back = {v: k for k, v in bb.items()}
+bb = {**{r.playerID: r.bbrefID for r in P25.reset_index().itertuples() if isinstance(r.bbrefID, str)}}; back = {v: k for k, v in bb.items()}; bb.update({PID[p]: p for p in votes}); back.update({p: PID[p] for p in votes})
 for f, cols, out in (('batting', ['AB', 'H', 'HR', 'RBI', 'SB'], BL), ('pitching', ['W', 'L', 'SV', 'IP', 'ER', 'SO'], PL)):
     d = pd.read_csv(ERA / f'fg_{f}_{LAST}.csv').fillna(0); one = W[(W.y == LAST)].groupby('pid').filter(lambda x: len(x) == 1); who = defaultdict(list)
     for r in one.itertuples(): who[short(r.name)].append((r.pid, r.t, r.pa, r.ip))
@@ -154,7 +194,7 @@ rows = {}
 for k, d in W.groupby(['t', 'y']):
     h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vr.head(4).nlargest(2).sum() + d[d.cl].vr.nlargest(1).sum()      # the bullpen: two middle men and a closer
     rows[k] = dict(nine=nine, sp=s, mr=q, rest=d.vb.sum() + d.vp.sum() - nine - s - q)
-X = pd.DataFrame(rows).T; X.index.names = ['t', 'y']; J = X.join((margin + pd.Series({k: sum(v) for k, v in SOS.items()}).rename_axis(['t', 'y'])).rename('m'), how='inner')
+X = pd.DataFrame(rows).T; X.index.names = ['t', 'y']; J = X.join((margin + pd.Series({k: sum(v) for k, v in SOS.items()}).rename_axis(['t', 'y'])).rename('m'), how='inner').dropna()      # the American and National Leagues only
 Z = J - J.groupby('y').transform('mean'); M = Z[list(X)].values; fit = lambda a, b: np.linalg.solve(a.T @ a + 5 * np.eye(a.shape[1]), a.T @ b)
 coef = dict(zip(X, fit(M, Z.m.values))); yr = Z.index.get_level_values('y'); pred = np.zeros(len(Z))
 for i in range(5): te = yr % 5 == i; pred[te] = M[te] @ fit(M[~te], Z.m[~te])
@@ -199,13 +239,14 @@ aw = pd.concat([lah('AwardsPlayers'), pd.read_csv(K / f'supp_AwardsPlayers_{LAST
 stand_in = (aw.awardID.eq('Baseball Magazine All-Star') & (aw.yearID.lt(1933) | aw.yearID.eq(1945))) | (aw.awardID.str.startswith('All-MLB Team') & aw.yearID.eq(2020))      # years with no All-Star Game
 aw = aw[aw.awardID.isin(['Most Valuable Player', 'Cy Young Award']) | stand_in]
 honored = set(key) | set(zip(aw.playerID, aw.yearID))
+length = Tm[Tm.lgID.isin(NEGRO)].groupby(['yearID', 'lgID']).G.median().to_dict()
 AL = set(Tm[(Tm.yearID == 2025) & (Tm.lgID == 'AL')].t); per = games.groupby('y').median()
 def lead(d, cols, rate, up, enough):
-    for (y, _), x in d.groupby(['yearID', 'lgID']):
+    for (y, lg), x in d.groupby(['yearID', 'lgID']):
         for c in cols: honored.update((p, y) for p in x.playerID[x[c] == x[c].max()])
-        q = rate(x).where(enough(x, per[y])); honored.update((p, y) for p in x.playerID[q == (q.max() if up else q.min())])
+        q = rate(x).where(enough(x, length.get((y, lg), per[y]))); honored.update((p, y) for p in x.playerID[q == (q.max() if up else q.min())])
 def league(f):
-    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'])].groupby(['playerID', 'yearID', 'lgID'], as_index=False).sum(numeric_only=True); n = W[W.y == LAST].drop_duplicates('pid')
+    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'] + NEGRO)].groupby(['playerID', 'yearID', 'lgID'], as_index=False).sum(numeric_only=True); n = W[W.y == LAST].drop_duplicates('pid')
     e = pd.read_csv(ERA / f'fg_{"batting" if f == "Batting" else "pitching"}_{LAST}.csv').fillna(0); who = {short(a): (p, 'AL' if t in AL else 'NL') for a, p, t in zip(n.name, n.pid, n.t)}
     e = e[[short(x) in who for x in e.Name]]; e['playerID'] = [who[short(x)][0] for x in e.Name]; e['lgID'] = [who[short(x)][1] for x in e.Name]; e['yearID'] = LAST
     if f == 'Pitching': e['IPouts'] = [int(v) * 3 + round(v % 1 * 10) for v in e.IP]
@@ -214,8 +255,8 @@ lead(league('Batting'), ['H', 'HR', 'RBI', 'R', 'SB'], lambda x: x.H / x.AB.clip
 P = league('Pitching'); P['SV'] = P.SV.where(P.yearID >= 1969); lead(P, ['W', 'SO', 'SV'], lambda x: x.ER / x.IPouts.clip(lower=1), False, lambda x, n: x.IPouts >= 3 * n)
 STARS = stars([(r.t, r.pid, r.y) for r in W[(W.pa > 0) | (W.gp > 0)].itertuples()], honored | {(bb.get(p, p), y) for p, y in honored})
 for who, k in zip(players, drafted): who.append(STARS.get(k, 0))
-g26 = {t: (margin[(t, LAST)], int((S[(S.y == LAST) & (S.t == t)].pf > S[(S.y == LAST) & (S.t == t)].pa).sum())) for t in names}
-meta = dict(sport='Baseball', first=FIRST, last=LAST, through=str(g[g.season == LAST].date.max()), names=names,
+g26 = {t: (margin[(t, LAST)], int((S[(S.y == LAST) & (S.t == t)].pf > S[(S.y == LAST) & (S.t == t)].pa).sum())) for t in names if (t, LAST) in margin}
+meta = dict(sport='Baseball', negro=sorted(set(Ng.index.get_level_values(0))), first=FIRST, last=LAST, through=str(g[g.season == LAST].date.max()), names=names,
             today={t: [round(float(m * .85), 2), w, int(games[(t, LAST)]) - w] for t, (m, w) in g26.items()}, curve=curves,
             points={**{p: round(float(coef['nine']), 4) for p in FIELD}, 'UT': round(float(coef['nine']) * .6, 4), 'SP': round(float(coef['sp']) * 3, 4), 'MR': round(float(coef['mr']) * 2, 4), 'CL': round(float(coef['mr']), 4)},
             base={k: f2(v) for k, v in base.items()}, schedule={t: [[int(y), round(float(sum(SOS[(t, y)])), 2)] for y in sorted(q for u, q in SOS if u == t)] for t in names}, fit=dict(seasons=len(J)))

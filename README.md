@@ -25,6 +25,7 @@ Build the roster files first (see below), then open http://localhost:8000. Run t
 | Baseball value, through 2024 | [Neil-Paine-1/MLB-WAR-data-historical](https://github.com/Neil-Paine-1/MLB-WAR-data-historical), MIT |
 | Baseball value and appearances for 2025 and 2026 | FanGraphs and others, by way of [keownb/R-Baseball-Experiments](https://github.com/keownb/R-Baseball-Experiments), MIT for the code |
 | Baseball stats and rosters through 2025 | [SABR Lahman Baseball Database](https://sabr.org/lahman-database/), CC BY-SA 3.0, from [cbwinslow/lahman-database-csv](https://github.com/cbwinslow/lahman-database-csv) |
+| Negro Leagues game scores, 1935 to 1948 | Retrosheet, by way of [lcbogie/NgLgNov2025](https://github.com/lcbogie/NgLgNov2025). The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org. |
 | Baseball box scores and game scores for 2026 | [SebastianAbarca/baseball-analytics](https://github.com/SebastianAbarca/baseball-analytics), which states no license, and [JarvisLee511/mlb-playoff-predictor-2026](https://github.com/JarvisLee511/mlb-playoff-predictor-2026), MIT |
 | All basketball data | Basketball Reference, by way of [sumitrodatta/bball-reference-datasets](https://github.com/sumitrodatta/bball-reference-datasets), which states no license |
 
@@ -43,7 +44,7 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 
 ## Stars
 
-A star marks a player who was an All-Star (or Pro Bowler), won a major award or led the league in a main statistic in at least half of the seasons he played for that team in that era. Each data script lists what counts for its sport, and `data/stars.py` does the counting. Football and basketball leave out the season in progress. Where there was no All-Star Game, another yearly team stands in: Baseball Magazine's for 1910 to 1932 and 1945, All-MLB for 2020, and All-NBA for 1998-99.
+A star marks a player who was an All-Star (or Pro Bowler), won a major award or led the league in a main statistic in at least half of the seasons he played for that team in that era. Each data script lists what counts for its sport, and `data/stars.py` does the counting. Football and basketball leave out the season in progress. The East-West Game and the other Negro Leagues all-star games count too. Where there was no All-Star Game, another yearly team stands in: Baseball Magazine's for 1910 to 1932 and 1945, All-MLB for 2020, and All-NBA for 1998-99.
 
 ## How football ratings work
 
@@ -65,7 +66,8 @@ A star marks a player who was an All-Star (or Pro Bowler), won a major award or 
 - A season's value is wins above replacement for that team, per 162 games, adjusted for the pitching or hitting faced. Any hitter can be the DH, rated on his bat alone.
 - A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves, and a closer had 15 or more, or the most on his team if nobody reached 15. All are rated on those seasons only.
 - Baseball runs from 1910. Before 1970, a reliever is someone with ten or more relief games who relieved in at least half of his games, and only the relief part of his value counts, at an estimated two innings an outing against eight a start.
-- Only the American and National Leagues are covered. The Negro Leagues (major leagues from 1920 to 1948) and the Federal League are missing, because the game scores behind the schedule ratings leave them out.
+- The Negro Leagues are covered from 1920 to 1948, the seasons that count as major leagues. Box scores are still being found, so a season is scaled up from the games on record and pulled toward average, more so when there are few. A club needs 60 such games in a five-year span. Values are relative to each player's own league, and the leagues are treated as equals, because no league games connect them. Schedule strength uses game scores where at least 70% of a team's games have one (mostly 1935 on), and season runs otherwise.
+- The projection's weights are fitted on American and National League seasons only. The Federal League is not covered.
 
 ## Respins
 

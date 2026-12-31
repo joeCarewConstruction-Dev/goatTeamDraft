@@ -24,6 +24,8 @@ PG, SG, SF, PF, C and a sixth man, who must have come off the bench.
 
 C, 1B, 2B, 3B, SS, LF, CF, RF, DH, utility player, SP x3, middle reliever x2, closer.
 
+Baseball covers the American and National Leagues from 1910 and the Negro Leagues from 1920 to 1948.
+
 ## Rules that matter
 
 - The app supplies the rosters. Users do not type in players.
