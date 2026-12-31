@@ -116,27 +116,28 @@
   }
 
   const openTypes = picks => [...new Set(SLOTS.filter(s => !picks[s.id]).map(s => s.type))];
-  // picks: leave out men already drafted, from any team or era
-  const optionsFor = (e, open, picks = {}) => { const had = new Set(Object.values(picks).map(p => p.name)); return [...Object.values(e.units), ...e.players].filter(p => p.types.some(t => open.includes(t)) && !had.has(p.name)); };
+  // picks: leave out men already drafted, from any team or era. gone: what the other player has taken, by keyOf.
+  const NONE = new Set(), keyOf = p => p.unit ? p.id : p.name;
+  const optionsFor = (e, open, picks = {}, gone = NONE) => { const had = new Set(Object.values(picks).map(p => p.name)); return [...Object.values(e.units), ...e.players].filter(p => p.types.some(t => open.includes(t)) && !had.has(p.name) && !gone.has(keyOf(p))); };
 
   const teamOf = p => p.id.slice(0, p.id.indexOf('|')).replace(/\d+$/, '');
 
   // Teams and eras with someone for an open position. In basketball a team that has been drafted from is out, in every era.
-  function spinnable(pool, picks) {
+  function spinnable(pool, picks, gone) {
     const open = openTypes(picks);
     const used = new Set(Object.values(picks).map(teamOf));
-    return pool.filter(e => (REPEAT || !used.has(e.team)) && optionsFor(e, open, picks).length);
+    return pool.filter(e => (REPEAT || !used.has(e.team)) && optionsFor(e, open, picks, gone).length);
   }
   // How likely a team and era is, against 1 for a team not drafted from yet. Each pick from a team halves its odds,
   // in every era, and they shrink again with the share of the lineup that is still open and can be filled from there.
-  function odds(e, picks) {
+  function odds(e, picks, gone) {
     const n = Object.values(picks).filter(p => teamOf(p) === e.team).length; if (!n) return 1;
-    const can = new Set(optionsFor(e, openTypes(picks), picks).flatMap(p => p.types));
+    const can = new Set(optionsFor(e, openTypes(picks), picks, gone).flatMap(p => p.types));
     return .5 ** n * SLOTS.filter(x => !picks[x.id] && can.has(x.type)).length / SLOTS.length;
   }
   // skip: the team being respun, so a respin always lands somewhere else
-  function spin(pool, picks, rnd = Math.random, skip = '') {
-    const from = spinnable(pool, picks).filter(e => e.team !== skip), w = from.map(e => odds(e, picks));
+  function spin(pool, picks, rnd = Math.random, skip = '', gone = NONE) {
+    const from = spinnable(pool, picks, gone).filter(e => e.team !== skip), w = from.map(e => odds(e, picks, gone));
     let x = rnd() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < from.length; i++) if ((x -= w[i]) < 0) return from[i];
     return from[from.length - 1];
@@ -165,7 +166,20 @@
     for (const x of [...by].sort((a, b) => b.rest - a.rest)) { if (left > 0 && x.n < x.own.length) { x.n++; left--; } x.own.forEach((g, i) => { g.win = i < x.n; }); }
     return { parts, sum, margin, games, wins, losses: GAMES - wins, perfect: games.reduce((a, g) => a * g.p, 1) };
   }
-  return { sport, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
+  // Best of seven between two drafted teams. The better team has home advantage: games 1, 2, 5 and 7.
+  // The same two lineups and seed always give the same series, so both players see one result.
+  function series(meta, a, b, seed = '') {
+    const gap = project(meta, a).margin - project(meta, b).margin, first = gap >= 0 ? 1 : -1, at = [1, 1, -1, -1, 1, -1, 1].map(x => x * first);
+    const rnd = seeded([seed, ...[a, b].flatMap(p => SLOTS.map(s => p[s.id].id))].join()), games = [], won = { a: 0, b: 0 };
+    for (const h of at) {
+      if (won.a === 4 || won.b === 4) break;
+      const m = gap + h * HOME + SPREAD * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()), win = m >= 0 ? 'a' : 'b';
+      won[win]++; games.push({ home: h > 0 ? 'a' : 'b', win, by: Math.max(1, Math.round(Math.abs(m))) });
+    }
+    const odds = (i, x, y) => x === 4 ? 1 : y === 4 ? 0 : (p => p * odds(i + 1, x + 1, y) + (1 - p) * odds(i + 1, x, y + 1))(winProb(gap + at[i] * HOME));
+    return { games, a: won.a, b: won.b, chance: odds(0, 0, 0) };
+  }
+  return { sport, keyOf, series, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
   }
   root.Engine = { football: make('football'), basketball: make('basketball'), baseball: make('baseball') };
 })(typeof window === 'undefined' ? globalThis : window);

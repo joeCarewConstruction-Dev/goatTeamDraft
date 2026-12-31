@@ -34,7 +34,7 @@ C, 1B, 2B, 3B, SS, LF, CF, RF, DH, utility player, SP x3, middle reliever x2.
 
 Football, basketball and baseball are playable. It is plain HTML and JavaScript with no build step and no dependencies.
 
-- `app/index.html`: the page. `app/engine.js`: the game rules, with no page code. `app/football.json`, `app/basketball.json`, `app/baseball.json`: generated and git-ignored; build them before running or testing.
+- `app/index.html`: the page. `app/engine.js`: the game rules, with no page code. `app/versus.js`: links two players' pages by invite code, through the `room` that claude.ai gives an artifact. `app/football.json`, `app/basketball.json`, `app/baseball.json`: generated and git-ignored; build them before running or testing.
 - `data/`: Python scripts that build those files from public sources. See `README.md`.
 
 Commands:

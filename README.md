@@ -63,3 +63,9 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 ## Perfect records
 
 In every sport the projected margin levels off near the best real teams. Close to the best lineup the game allows it climbs again, and that lineup is set to go undefeated: 17-0, 82-0 or 162-0.
+
+## Drafting against a friend
+
+- One player presses Invite a player and gets a five-character code. The other types it in and presses Join. Both draft from the same teams and eras, with their own spins, and a player one of them takes is gone for the other.
+- Each sees the other's spins, picks and lineup live. When both teams are full, each gets its season record and the two play a best-of-7 series. The better team has home advantage, and both screens show the same result.
+- This uses the live room that claude.ai gives an artifact's page (`app/versus.js`), so it works only there: both players signed in, with the game shared with the second player. Nothing is stored on a server. Each browser keeps its own copy, and both pages need to be open for picks to pass between them. Run locally, the game is for one player.

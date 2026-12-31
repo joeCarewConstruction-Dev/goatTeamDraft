@@ -54,6 +54,14 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bot
 .opts small{display:block;font:400 14px/1.3 Barlow,sans-serif;color:var(--dim)}
 .opts input:checked+span{background:var(--card);color:var(--cardink);box-shadow:none}.opts input:checked+span small{color:var(--cardim)}
 .opts input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}.opts input:disabled+span{opacity:.5}
+#duel{display:grid;gap:12px;border-top:1.5px solid rgba(244,241,230,.25);padding-top:18px;max-width:60ch}#duel legend{float:left;font-size:19px;margin:0}#duel p{color:var(--dim);clear:both}#duel #duel-say{color:var(--flag);font-weight:600}#duel-say:empty{display:none}
+.in{display:grid;gap:4px;font-size:14px;font-weight:600}.in input{font:500 17px/1.2 Barlow,sans-serif;min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:var(--card);color:var(--cardink);width:100%;max-width:220px}.in input:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.two{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end}#join{display:flex;gap:8px;align-items:end}#code{width:120px;text-transform:uppercase;letter-spacing:.12em}
+/* two players */
+#vs{max-width:1240px;margin:auto;padding:0 16px 12px;display:grid;gap:8px}#vs>p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#vs .code{font:400 26px/1 Graduate,serif;color:var(--flag);letter-spacing:.1em}#vs>p button{padding:8px 12px;font-size:15px}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sides button{text-align:left;padding:8px 12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500;font-size:14px;line-height:1.35}
+.sides b{display:block;font-size:16px;overflow-wrap:anywhere}.sides button[aria-pressed=true]{background:var(--card);color:var(--cardink);box-shadow:none}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.duo span{font-weight:600;overflow-wrap:anywhere}.duo .num{font-size:clamp(34px,8vw,60px);color:var(--flag)}
 /* the spin */
 #wheel{background:var(--c1,#222);color:var(--ct,#fff);border-radius:0 0 12px 12px;padding:20px 20px 22px;box-shadow:inset 0 -9px 0 var(--c2,#555);display:grid;gap:6px;min-height:150px;align-content:center}
 #wheel h2{font-size:clamp(28px,5vw,46px)}#wheel .era{font-size:clamp(28px,5vw,46px)}#wheel p{font-weight:500}
@@ -77,12 +85,13 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bot
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(--dim)}summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}details p{max-width:72ch;margin-bottom:10px}details a{color:var(--ink)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px;gap:0 28px;padding:0 16px}#play{padding:0 0 32px}#field{position:sticky;top:0;height:min(100vh,760px);align-self:start;order:2;padding:22px 18px}.basketball #field,.baseball #field{height:min(calc(100vh - 76px),760px)}}
-@media(max-width:899px){body.drafting #field,body.starting #field{order:2}body.drafting #field{order:-1;gap:5px;padding:9px 11px}body.drafting.basketball #field,body.drafting.baseball #field{padding:0;gap:0}body.drafting .floor{gap:6px;padding:10px}body.drafting .side{padding:7px 11px}body.drafting.baseball .side{padding:3px 11px}body.drafting.baseball .slot{min-height:42px;padding:3px 4px}body.drafting.baseball .slot b{font-size:15px}body.drafting .slot{min-height:42px;padding:3px 5px;font-size:13px}body.drafting .slot .long,body.drafting .slot i{display:none}body.drafting .slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.drafting .slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wheel{margin:0 -16px;border-radius:0}}
+@media(max-width:899px){body.drafting #field,body.starting #field{order:2}#vs .code{font-size:22px}body.drafting #field{order:-1;gap:5px;padding:9px 11px}body.drafting.basketball #field,body.drafting.baseball #field{padding:0;gap:0}body.drafting .floor{gap:6px;padding:10px}body.drafting .side{padding:7px 11px}body.drafting.baseball .side{padding:3px 11px}body.drafting.baseball .slot{min-height:42px;padding:3px 4px}body.drafting.baseball .slot b{font-size:15px}body.drafting .slot{min-height:42px;padding:3px 5px;font-size:13px}body.drafting .slot .long,body.drafting .slot i{display:none}body.drafting .slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.drafting .slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wheel{margin:0 -16px;border-radius:0}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(1.12)}}}
 </style>
 </head>
 <body class="starting">
 <header><h1>GOAT team draft</h1><button class="quiet" id="undo" hidden>Undo last pick</button><button class="quiet" id="again" hidden>Start over</button></header>
+<section id="vs" aria-label="The two drafts" hidden></section>
 <main>
 <div id="play">
   <section id="start">
@@ -99,6 +108,12 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
     </div></fieldset>
     <div><button id="go" disabled>Loading rosters</button></div>
     <p id="best" hidden></p>
+    <fieldset id="duel"><legend>Draft against a friend</legend>
+      <p>You both draft from the same teams and eras, and a player one of you takes is gone for the other. You see each other's spins and picks, then your teams meet in a best-of-7 series.</p>
+      <label class="in">Your name<input id="name" maxlength="16" autocomplete="nickname"></label>
+      <div class="two"><button class="quiet" id="invite" disabled>Invite a player</button><form id="join"><label class="in">Invite code<input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="quiet">Join</button></form></div>
+      <p id="duel-say" role="status"></p>
+    </fieldset>
   </section>
   <section id="draft" hidden>
     <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p><button id="respin"></button></div>
@@ -111,6 +126,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
 </main>
 <details id="about"><summary>How the ratings and the record work</summary><div id="how"></div></details>
 <script src="engine.js"></script>
+<script src="versus.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id); let E = window.Engine.football;
@@ -133,13 +149,14 @@ const paint = t => `--c1:${S().colors[t][0]};--c2:${S().colors[t][1]};--ct:${E.s
 const KEY = 'goat-draft-v1', still = matchMedia('(prefers-reduced-motion:reduce)');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let data, pool, g = null, rates = read(KEY + '-rates') !== false, timer = 0, fresh = '';
+let data, pool, g = null, rates = read(KEY + '-rates') !== false, timer = 0, fresh = '', link = null, online = false, side = 'me';
 
 const at = id => pool.find(e => e.id === id);
 const everyone = e => [...Object.values(e.units), ...e.players], total = () => E.SLOTS.length;
-const picks = () => Object.fromEntries(g.picks.map(([slot, spin, man]) => [slot, { ...everyone(at(spin)).find(p => p.id === man), from: at(spin) }]));
-const save = () => write(KEY, g);
-const nick = name => name.split(' ').slice(/ (Red|White) Sox$| Blue Jays$| Devil Rays$/.test(name) ? -2 : -1).join(' ');
+const lineup = list => Object.fromEntries(list.map(([slot, spin, man]) => [slot, { ...everyone(at(spin)).find(p => p.id === man), from: at(spin) }]));
+const picks = () => lineup(g.picks);
+const save = () => { write(KEY, g); if (link) link.send(); };
+const nick = name => name.replace(' of Anaheim', '').split(' ').slice(/ (Red|White) Sox$| Blue Jays$| Devil Rays$/.test(name) ? -2 : -1).join(' ');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const n0 = x => x.toLocaleString('en-US');
 const bust = p => `<svg class="bust" viewBox="0 0 24 28" role="img" aria-label="${fame(p.hof)}"><title>${fame(p.hof)}</title><path d="M12 1c-3.6 0-5.8 2.6-5.8 6 0 2.700 1.200 5 2.900 6.300v2.200C5.600 16.200 3 17.700 2.300 21h19.400c-.7-3.300-3.300-4.800-6.800-5.500v-2.200c1.700-1.300 2.900-3.600 2.900-6.300 0-3.400-2.200-6-5.800-6zM7 22.500h10V25H7zM4.500 25.500h15V28h-15z"/></svg>`;
@@ -158,10 +175,11 @@ function stat(p) {
 const DIAMOND = '<svg class="court" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dirt" d="M50 104L8 66Q50 8 92 66Z"/><path class="grass" d="M50 88L27 66L50 44L73 66Z"/><path d="M50 98L0 52M50 98L100 52"/></svg>';
 const COURT = '<svg class="court" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M35 0a15 9 0 0 0 30 0M6 100V62a44 40 0 0 1 88 0v38M33 100V62h34v38M33 62a17 12 0 0 1 34 0M43 94h14"/></svg>';
 function field() {
-  const p = g ? picks() : {};
+  const other = side === 'them' && rival(), p = other ? other.picks : g ? picks() : {};
+  $('field').setAttribute('aria-label', other ? `${other.name}'s lineup` : 'Your lineup'); duo();
   const art = { basketball: COURT, baseball: DIAMOND }[E.sport], cell = id => {
     if (id === '-') return '<div class="los"></div>';
-    const t = E.SLOTS.find(s => s.id === id).type, m = p[id], w = S().wide.includes(id) ? ' wide' : S().half.includes(id) ? ' half' : { SS: ' c24', '2B': ' c46', RB1: ' c24', RB2: ' c46' }[id] || '';
+    const t = E.SLOTS.find(s => s.id === id).type, m = p[id], w = S().wide.includes(id) ? ' wide' : S().half.includes(id) ? ' half' : (E.sport === 'baseball' ? { SS: ' c24', '2B': ' c46' } : { RB1: ' c24', RB2: ' c46' })[id] || '';
     if (!m) return `<div class="slot${w}"><b>${t}</b><span class="long">${E.LABEL[t]}</span></div>`;
     const who = m.unit ? `${nick(m.from.name)} ${t}` : m.name;
     return `<div class="slot on${w}${id === fresh ? ' pop' : ''}" style="${paint(m.from.team)}" title="${esc(m.name)}, ${esc(m.from.name)} ${m.from.era}"><b>${esc(who)}${m.hof ? bust(m) : ''}</b><span><i>${m.unit ? '' : t + ' · '}${esc(nick(m.from.name))} </i>${m.from.era}</span></div>`;
@@ -172,7 +190,7 @@ function field() {
 function show(v) {
   $('start').hidden = v !== 'start'; $('draft').hidden = v !== 'draft'; $('end').hidden = v !== 'end';
   document.body.className = { start: 'starting', draft: 'drafting', end: 'done' }[v] + ' ' + E.sport;
-  $('again').hidden = v === 'start'; $('undo').hidden = !(g && g.picks.length);
+  $('again').hidden = v === 'start'; $('undo').hidden = !(g && g.picks.length) || both();
 }
 function men() {
   const e = at(g.spin), p = picks(), open = E.openTypes(p);
@@ -180,7 +198,7 @@ function men() {
     const to = m.types.filter(t => open.includes(t));
     return `<div class="man${to.length > 1 ? ' two' : ''}${m.hof ? ' hof' : ''}"><span class="r" aria-label="Rating ${m.rating}">${m.rating}</span><div><b>${esc(m.name)}${m.hof ? bust(m) : ''}</b><small>${stat(m)}</small>${m.unit ? `<small>${m.men.map((n, i) => esc(n) + (m.busts[i] ? bust({ hof: m.busts[i] }) : '')).join(', ')}</small>` : ''}</div><div class="go">${to.map(t => `<button data-man="${esc(m.id)}" data-type="${t}" aria-label="Draft ${esc(m.name)} at ${E.LABEL[t]}">${to.length > 1 || m.types[0] !== t ? t : 'Draft'}</button>`).join('')}</div></div>`;
   };
-  const all = E.optionsFor(e, open, p);
+  const all = E.optionsFor(e, open, p, gone());
   const shown = new Set();
   $('men').innerHTML = E.TYPES.filter(t => open.includes(t)).map(t => {
     const own = all.filter(m => !shown.has(m.id) && (m.types.find(x => open.includes(x)) === t)); own.forEach(m => shown.add(m.id));
@@ -197,7 +215,8 @@ function face(e) {
   $('sub').textContent = part + (+k === 0 ? 'Average schedule' : `Schedule ${k} ${S().unit} a game ${e.schedule > 0 ? 'tougher' : 'easier'} than average`);
 }
 function land() {
-  clearInterval(timer); timer = 0; const e = at(g.spin); face(e); $('list').hidden = false; men(); respins(); $('say').textContent = `${e.name}, ${e.era}`;
+  clearInterval(timer); timer = 0; const e = at(g.spin), p = picks(); if (!E.optionsFor(e, E.openTypes(p), p, gone()).length) return roll();      // the other player just took the last one
+  face(e); $('list').hidden = false; men(); respins(); duo(); $('say').textContent = `${e.name}, ${e.era}`;
 }
 const RESPINS = 2, respinsLeft = () => RESPINS - (g.respins || 0);
 function respins() {
@@ -205,8 +224,8 @@ function respins() {
 }
 // Undoing a pick keeps the spin that followed it, so undo cannot be used as a free respin.
 function roll(skip) {
-  const p = picks(), kept = !skip && g.ahead && g.ahead.pop(), ok = kept && E.spinnable(pool, p).find(e => e.id === kept);
-  const e = ok || E.spin(pool, p, Math.random, skip); g.spin = e.id; save();
+  const p = picks(), kept = !skip && g.ahead && g.ahead.pop(), ok = kept && E.spinnable(pool, p, gone()).find(e => e.id === kept);
+  const e = ok || E.spin(pool, p, Math.random, skip, gone()); g.spin = e.id; save();
   show('draft'); field();
   if (still.matches) return land();
   $('list').hidden = true; $('sub').textContent = ''; let i = 0; clearInterval(timer);
@@ -214,8 +233,8 @@ function roll(skip) {
   respins();
 }
 function take(man, type) {
-  const p = picks(), slot = E.SLOTS.find(s => s.type === type && !p[s.id]); if (!slot || timer) return;
-  g.picks.push([slot.id, g.spin, man]); fresh = slot.id; save();
+  const p = picks(), slot = E.SLOTS.find(s => s.type === type && !p[s.id]); if (!slot || timer || !E.optionsFor(at(g.spin), [type], p, gone()).some(m => m.id === man)) return;
+  g.picks.push([slot.id, g.spin, man]); fresh = slot.id; side = 'me'; save();
   scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
   if (g.picks.length === total()) finish(true); else roll();
 }
@@ -232,25 +251,111 @@ function finish(isNew) {
   const low = top[top.length - 1], pct = r.perfect * 100, L = S().league, long = E.GAMES > 17, tidy = x => sign(x, E.sport === 'baseball' ? 2 : 1);
   const extra = !r.losses ? 'A perfect season.' : long ? `A perfect season is ${E.GAMES}-0. ${S().real}` : pct >= 1 ? `Its chance of going 17-0 is ${Math.round(pct)}%.` : 'Its chance of going 17-0 is under 1%.';
   const rows = long ? series(r.games) : r.games.map(m => ({ team: m.team, tag: m.win ? 'W' : 'L', lost: !m.win, at: m.home ? 'vs ' : 'at ', p: m.p }));
-  $('end').innerHTML = `<div><p>Projected record in today's ${L}</p><div class="rec num">${r.wins}-${r.losses}</div></div>
+  $('end').innerHTML = `<div id="h2h" hidden></div><div><p>${g.vs ? 'Your projected' : 'Projected'} record in today's ${L}</p><div class="rec num">${r.wins}-${r.losses}</div></div>
   <p class="lede">This team would ${r.margin >= 0 ? 'beat' : 'lose to'} an average ${L} team by about ${Math.abs(r.margin).toFixed(1)} ${S().unit}. ${esc(who(top[0])[0].toUpperCase() + who(top[0]).slice(1))} helps most${low.points < 0 ? `, and ${esc(who(low))} costs the most` : ''}. ${extra}</p>
   <div class="acts"><button id="redo">Draft another team</button><button class="quiet" id="copy">Copy result</button></div>
   <div><h2>What each pick is worth</h2><div class="bars">${r.parts.map(x => { const w = Math.min(1, Math.abs(x.points) / max) * (x.points < 0 ? 30 : 70); return `<div class="pr"><div>${x.slot.type} ${esc(x.pick.unit ? nick(x.pick.from.name) + ' line' : x.pick.name)}<small>${esc(nick(x.pick.from.name))} ${x.pick.from.era}, rated ${x.pick.rating}</small></div><div class="track"><i class="${x.points < 0 ? 'neg' : ''}" style="width:${w}%;left:${x.points < 0 ? 30 - w : 30}%"></i></div><em>${tidy(x.points)}</em></div>`; }).join('')}</div><p style="margin-top:12px;color:var(--dim);font-size:15px">${S().unit[0].toUpperCase() + S().unit.slice(1)} a game compared with an average starter${E.sport === 'basketball' ? ' (or sixth man)' : ''} today.</p></div>
   <div><h2>${long ? `The ${E.GAMES} games, by opponent` : 'The 17 games'}</h2><div class="games${long ? ' series' : ''}">${rows.map(m => `<div class="gm${m.lost ? ' l' : ''}"><b>${m.tag}</b><span>${m.at}${esc(club(m.team))}</span><span>${Math.min(99, Math.max(1, Math.round(m.p * 100)))}% to win</span></div>`).join('')}</div>${r.losses ? `<p style="margin-top:12px;color:var(--dim);font-size:15px">The odds add up to about ${r.losses} ${r.losses === 1 ? 'loss' : 'losses'}, ${long ? 'shared out by how tough each opponent is' : `so the toughest ${r.losses === 1 ? 'game is' : r.losses + ' games are'} marked as ${r.losses === 1 ? 'a loss' : 'losses'}`}.</p>` : ''}</div>`;
-  show('end'); field(); $('say').textContent = `Projected record ${r.wins} and ${r.losses}`;
+  show('end'); field(); versus(); $('say').textContent = `Projected record ${r.wins} and ${r.losses}`;
   $('redo').onclick = reset;
   $('copy').onclick = async ev => {
     const txt = `GOAT team draft: ${r.wins}-${r.losses} in today's ${L}\n` + r.parts.map(x => `${x.slot.type}: ${x.pick.name}, ${x.pick.from.name} ${x.pick.from.era}`).join('\n');
     try { await navigator.clipboard.writeText(txt); ev.target.textContent = 'Copied'; } catch { ev.target.textContent = 'Copying was blocked'; }
   };
 }
-function reset() { clearInterval(timer); timer = 0; g = null; try { localStorage.removeItem(KEY); } catch {} home(); scrollTo(0, 0); }
+function reset() { clearInterval(timer); timer = 0; g = null; side = 'me'; if (link) link.close(); link = null; online = false; $('duel-say').textContent = ''; try { localStorage.removeItem(KEY); } catch {} home(); scrollTo(0, 0); }
 function home() {
-  show('start'); field(); $('pitch').textContent = S().pitch;
+  show('start'); $('vs').hidden = true; field(); $('pitch').textContent = S().pitch;
   const b = read(KEY + '-best') || {}, t = [10, 5].filter(n => b[S().best + n] !== undefined).map(n => `${b[S().best + n]}-${E.GAMES - b[S().best + n]} with ${n}-year rosters`);
   $('best').hidden = !t.length; $('best').textContent = t.length ? `Your best: ${t.join(', ')}.` : '';
 }
-$('go').onclick = () => { const span = +document.querySelector('[name=span]:checked').value; pool = E.buildPool(data, span); g = { v: 1, sport: E.sport, span, picks: [], spin: '' }; roll(); scrollTo(0, 0); };
+function begin(span, vs) { pool = E.buildPool(data, span); g = { v: 1, sport: E.sport, span, picks: [], spin: '' }; if (vs) g.vs = vs; roll(); scrollTo(0, 0); }
+const interval = () => +document.querySelector('[name=span]:checked').value;
+$('go').onclick = () => begin(interval());
+
+// ---------- two players ----------
+// What arrives from the other page is checked against our own rosters before any of it is used.
+let seen = [null, null];
+function rival() {
+  const t = g && g.vs && g.vs.them; if (!t) return null; if (seen[0] === t) return seen[1];
+  let out = null;
+  try {
+    const list = t.picks, slots = new Set(), men = new Set();
+    if (t.sport !== g.sport || t.span !== g.span || !Array.isArray(list) || list.length > total()) throw 0;
+    for (const [slot, spin, man] of list) {
+      const s = E.SLOTS.find(x => x.id === slot), m = everyone(at(spin)).find(p => p.id === man);
+      if (!s || slots.has(slot) || !m.types.includes(s.type) || men.has(E.keyOf(m))) throw 0; slots.add(slot); men.add(E.keyOf(m));
+    }
+    const p = lineup(list), last = list.length ? list[list.length - 1][0] : '';
+    out = { name: (typeof t.name === 'string' && t.name.trim().slice(0, 16)) || 'Your friend', picks: p, n: list.length, last: last && p[last], lastType: last && E.SLOTS.find(s => s.id === last).type, spin: at(t.spin) };
+  } catch {}
+  seen = [t, out]; return out;
+}
+const gone = () => { const r = rival(); return new Set(r ? Object.values(r.picks).map(E.keyOf) : []); };
+const both = () => { const r = rival(); return !!(r && r.n === total() && g.picks.length === total()); };
+const short = m => m.unit ? `${nick(m.from.name)} ${m.name.toLowerCase()}` : m.name;
+function duo() {
+  $('vs').hidden = !(g && g.vs); if ($('vs').hidden) return;
+  const r = rival(), n = total(), mine = g.picks.length && picks()[g.picks[g.picks.length - 1][0]];
+  if (!r) {
+    $('vs').innerHTML = `<p><span>Invite code</span><span class="code">${esc(g.vs.code)}</span><button class="quiet" id="tell">Copy invite</button></p><p style="color:var(--dim)">${link ? 'Waiting for the other player. They open this game, type the code and press Join. You can start drafting now.' : 'Connecting…'}</p>`;
+    $('tell').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(`Draft against me in GOAT team draft. Open the game, enter the code ${g.vs.code} and press Join.`); b.textContent = 'Copied'; } catch { b.textContent = 'Copying was blocked'; } };
+    return;
+  }
+  const line = (who, k, spin, last) => `<b>${esc(who)}, ${k} of ${n}</b>${k === n ? 'Team complete' : spin ? `On the ${esc(nick(spin.name))} ${spin.era}` : ''}${last ? `. Last pick: ${esc(short(last))}` : ''}`;
+  $('vs').innerHTML = `<div class="sides"><button data-side="me" aria-pressed="${side === 'me'}">${line('You', g.picks.length, timer ? null : at(g.spin), mine)}</button><button data-side="them" aria-pressed="${side === 'them'}">${line(r.name, r.n, r.spin, r.last)}</button></div>${online || both() ? '' : `<p style="color:var(--dim)">${esc(r.name)} is not connected right now. Their picks so far are kept. Rejoining needs this same draft open on both screens.</p>`}`;
+}
+$('vs').onclick = e => { const b = e.target.closest('[data-side]'); if (b) { side = b.dataset.side; field(); const x = $('vs').querySelector(`[data-side=${side}]`); if (x) x.focus(); } };
+function versus() {
+  const box = $('h2h'); if (!box || !g.vs) return; box.hidden = false; const r = rival();
+  if (!both()) { box.innerHTML = `<h2>Head to head</h2><p>${r ? `${esc(r.name)} has picked ${r.n} of ${total()}.` : 'The other player has not joined yet.'} The series shows here once both teams are full. Keep this page open until then.</p>`; return; }
+  const host = g.vs.seat === 'host', a = E.project(data.meta, picks()), b = E.project(data.meta, r.picks), s = E.series(data.meta, host ? picks() : r.picks, host ? r.picks : picks(), g.vs.code);
+  const me = host ? 'a' : 'b', w = s[me], l = s[host ? 'b' : 'a'], p = host ? s.chance : 1 - s.chance, pc = Math.min(99, Math.max(1, Math.round(p * 100))), unit = n => plural(n, S().unit.slice(0, -1));
+  box.innerHTML = `<h2>${w > l ? `You win the series ${w}-${l}` : `${esc(r.name)} wins the series ${l}-${w}`}</h2><p>Played over and over, your team would win this series about ${pc}% of the time.</p>
+  <div class="duo"><div><span>You</span><div class="num">${a.wins}-${a.losses}</div></div><div><span>${esc(r.name)}</span><div class="num">${b.wins}-${b.losses}</div></div></div>
+  <div class="games">${s.games.map((x, i) => `<div class="gm${x.win === me ? '' : ' l'}"><b>${x.win === me ? 'W' : 'L'}</b><span>Game ${i + 1}, ${x.home === me ? 'your home' : 'their home'}</span><span>${x.win === me ? 'Won' : 'Lost'} by ${unit(x.by)}</span></div>`).join('')}</div>`;
+}
+// Something changed on the other page.
+function heard(t) {
+  if (!g || !g.vs) return; const was = g.vs.them, old = rival(), done = both(); g.vs.them = t; const r = rival();
+  if (!r) { g.vs.them = was; return; }
+  write(KEY, g);
+  const full = g.picks.length === total();
+  if (r.last && (!old || r.n > old.n)) $('say').textContent = `${r.name} took ${short(r.last)}`;
+  if (full) { $('undo').hidden = both(); if (both() !== done || !old || old.n !== r.n) versus(); }
+  else if (!timer) { const e = at(g.spin), p = picks(), left = E.optionsFor(e, E.openTypes(p), p, gone()); if (!left.length) return roll(); if (left.length !== $('men').querySelectorAll('.man').length) men(); }
+  if (side === 'them') field(); else duo();
+}
+const NOROOM = 'Drafting together works when the game is open on claude.ai or in the Claude app, you are signed in, and the game has been shared with you.';
+let lobby; const room = () => Promise.race([lobby ||= Promise.resolve(window.claude && window.claude.use ? window.claude.use('room') : null), new Promise(r => setTimeout(r, 15000, null))]).catch(() => null);
+const state = () => g && g.vs ? { name: g.vs.name, sport: g.sport, span: g.span, spin: g.spin, picks: g.picks } : { name: myName(), sport: '', span: 0, spin: '', picks: [] };
+const myName = () => $('name').value.trim().slice(0, 16);
+async function connect(me, extra = {}) {
+  const lob = await room(); if (!lob) return null;
+  return Versus.open(lob, me, state, { them: heard, online: x => { online = x; duo(); }, full() {}, lost: () => { online = false; duo(); }, ...extra }).catch(() => null);
+}
+const tell = (s, busy) => { $('duel-say').textContent = s; for (const id of ['invite', 'go']) $(id).disabled = !!busy || !data; $('join').querySelector('button').disabled = !!busy; document.querySelectorAll('#start [type=radio]').forEach(x => { x.disabled = !!busy; }); };
+$('name').value = read(KEY + '-name') || ''; $('name').onchange = () => write(KEY + '-name', myName());
+$('invite').onclick = async () => {
+  tell('Setting up the draft…', true); const vs = { code: Versus.newCode(), pid: Versus.newId(), seat: 'host', rival: '', name: myName(), them: null }, span = interval();
+  const l = await connect(vs); if (!l) return tell(NOROOM);
+  tell(''); link = l; begin(span, vs);
+};
+$('join').onsubmit = async ev => {
+  ev.preventDefault(); const code = Versus.clean($('code').value); if (code.length !== 5) return tell('The invite code has five letters and numbers.');
+  tell('Looking for that draft…', true);
+  const vs = { code, pid: Versus.newId(), seat: 'guest', rival: '', name: myName(), them: null }; let l, end; const found = new Promise(r => { end = r; });
+  l = await connect(vs, { them: t => g && g.vs === vs ? heard(t) : end(t), full: () => end('full'), lost: () => { end('lost'); online = false; duo(); } });
+  if (!l) return tell(NOROOM);
+  const t = await Promise.race([found, new Promise(r => setTimeout(r, 12000, null))]), no = s => { l.close(); tell(s); };
+  if (t === 'full') return no('That draft already has two players.');
+  if (!t || t === 'lost') return no('No open draft has that code. Check it, and ask the other player to keep the game open.');
+  if (!Object.hasOwn(SPORT, t.sport) || ![5, 10].includes(t.span)) return no('That draft could not be opened. Reload the game on both screens and try again.');
+  if (!await choose(t.sport)) return no('Rosters did not load. Reload the page.');
+  tell(''); $('span-' + t.span).checked = true; link = l; online = true; vs.them = t; begin(t.span, vs);
+};
+async function rejoin() { const vs = g.vs, l = await connect(vs); if (g && g.vs === vs) { link = l; duo(); } else if (l) l.close(); }
+
 $('men').onclick = e => { const b = e.target.closest('[data-man]'); if (b) take(b.dataset.man, b.dataset.type); };
 $('rate').onclick = () => { rates = !rates; write(KEY + '-rates', rates); men(); };
 // A draft in progress takes a second press, so a stray tap cannot lose it.
@@ -284,7 +389,7 @@ const loaded = {}, HOW = {
 };
 let want = '';
 async function choose(sport) {
-  want = sport; E = window.Engine[sport]; $('sport-' + sport).checked = true; home(); $('go').disabled = true; $('go').textContent = 'Loading rosters'; $('how').innerHTML = '';
+  want = sport; E = window.Engine[sport]; $('sport-' + sport).checked = true; home(); $('go').disabled = $('invite').disabled = true; $('go').textContent = 'Loading rosters'; $('how').innerHTML = '';
   try {
     loaded[sport] ||= (async () => {
       const res = await fetch(SPORT[sport].file); if (!res.ok) throw new Error(res.status);
@@ -295,14 +400,14 @@ async function choose(sport) {
     const d = await loaded[sport]; if (want !== sport) return false; data = d;
   } catch { delete loaded[sport]; if (want === sport) $('go').textContent = 'Rosters did not load. Reload the page.'; return false; }
   const m = data.meta, day = new Date(m.through + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  $('how').innerHTML = HOW[sport](m, day); $('go').disabled = false; $('go').textContent = 'Spin the first team';
+  $('how').innerHTML = HOW[sport](m, day); $('go').disabled = $('invite').disabled = false; $('go').textContent = 'Spin the first team';
   return true;
 }
 for (const id in SPORT) $('sport-' + id).onchange = () => choose(id);
 (async () => {
   const old = read(KEY), saved = old && old.v === 1;
   if (!await choose(saved && SPORT[old.sport] ? old.sport : 'football')) return;
-  if (saved) try { pool = E.buildPool(data, old.span); g = old; if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.picks.length === total()) finish(false); else { show('draft'); field(); land(); } return; } catch { g = null; }
+  if (saved) try { pool = E.buildPool(data, old.span); g = old; if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.vs) rejoin(); if (g.picks.length === total()) finish(false); else { show('draft'); field(); land(); } return; } catch { g = null; }
   home();
 })();
 }
