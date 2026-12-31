@@ -16,7 +16,8 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Downloaded source data, and the roster file built from it (one source states no license)
+# Downloaded source data, and the roster files built from it (some sources state no license)
 app/football.json
+app/basketball.json
 .cache/
 __pycache__/

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../app/engine.js';
-const E = globalThis.Engine;
+const E = globalThis.Engine.football;
 const data = JSON.parse(readFileSync(new URL('../app/football.json', import.meta.url)));
 const pools = { 5: E.buildPool(data, 5), 10: E.buildPool(data, 10) };
 const find = (span, id, name) => pools[span].find(e => e.id === id).players.find(p => p.name === name);
@@ -10,8 +10,8 @@ const find = (span, id, name) => pools[span].find(e => e.id === id).players.find
 function draft(pool, choose) {
   const picks = {}, used = new Set();
   while (E.openTypes(picks).length) {
-    const e = E.spin(pool, picks); assert.ok(e); assert.ok(!used.has(e.team), `${e.team} came up again`); used.add(e.team);
-    const open = E.openTypes(picks), o = choose(E.optionsFor(e, open)); assert.ok(o);
+    const e = E.spin(pool, picks); assert.ok(e);
+    const open = E.openTypes(picks), o = choose(E.optionsFor(e, open, picks)); assert.ok(o); assert.ok(!used.has(o.name), o.name); used.add(o.name);
     const slot = E.SLOTS.find(s => !picks[s.id] && o.types.includes(s.type)); assert.ok(slot);
     picks[slot.id] = o;
   }
@@ -59,4 +59,24 @@ test('strength of schedule balances out and matches known seasons', () => {
 });
 test('a respin never lands on the same team', () => {
   for (let i = 0; i < 500; i++) assert.notEqual(E.spin(pools[10], {}, Math.random, 'DAL').team, 'DAL');
+});
+test('a Hall of Famer gets a bust only with the team he earned it with', () => {
+  assert.ok(find(10, 'NE2000', 'Tom Brady').hof); assert.equal(find(10, 'TB2020', 'Tom Brady').hof, 0);
+  assert.ok(find(10, 'DAL1990', 'Emmitt Smith').hof); assert.ok(find(10, 'SF1980', 'Jerry Rice').hof);
+  const ol = pools[10].find(e => e.id === 'DAL1990').units.OL; assert.ok(ol.busts[ol.men.indexOf('Larry Allen')]);
+  assert.ok(!pools[10].flatMap(e => e.players).some(p => p.hof && p.years.at(-1) > p.hof + 0 && p.hof < 2020));
+});
+test('a football team can come up again after it has been drafted from', () => {
+  const e = pools[10].find(x => x.id === 'SF1980'), rice = e.players.find(p => p.name === 'Jerry Rice'), picks = { WR1: rice };
+  assert.ok(E.spinnable(pools[10], picks).includes(e));
+  assert.ok(!pools[10].some(x => E.optionsFor(x, ['WR'], picks).some(p => p.name === 'Jerry Rice')));
+});
+test('a drafted team is less likely to come up again, and less so as the lineup fills', () => {
+  const pool = pools[10], sf = pool.find(x => x.id === 'SF1980'), man = (id, t) => pool.find(x => x.id === id).players.find(p => p.types[0] === t);
+  const one = { WR1: sf.players.find(p => p.name === 'Jerry Rice') }, two = { ...one, QB: sf.players.find(p => p.name === 'Joe Montana') };
+  const late = { ...one, QB: man('DAL1990', 'QB'), RB1: man('DAL1990', 'RB'), RB2: man('CHI1980', 'RB'), WR2: man('MIN1990', 'WR'), TE: man('DEN1990', 'TE') };
+  assert.equal(E.odds(sf, {}), 1); assert.ok(E.odds(sf, one) < .5); assert.ok(E.odds(sf, two) < E.odds(sf, one) / 1.9); assert.ok(E.odds(sf, late) < E.odds(sf, one) * .7);
+  let hits = 0; for (let i = 0; i < 40000; i++) if (E.spin(pool, one).team === 'SF') hits++;
+  const eras = pool.filter(e => e.team === 'SF'), w = eras.reduce((a, e) => a + E.odds(e, one), 0), fair = w / (pool.length - eras.length + w);
+  assert.ok(Math.abs(hits / 40000 - fair) < .005, `${hits / 40000} against ${fair}`);
 });

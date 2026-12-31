@@ -104,7 +104,12 @@ for s, k in NEED.items():
     curve[s] = [[round(float(a), 2), b] for a, b in pts][::-1]
 sched = defaultdict(list)
 for (t, y), v in sorted(SOS.items()): sched[t].append([int(y), round(float(sum(v)), 1)])
-out = dict(sport='Football', first=o['first'], last=o['last'], through=o['through'], names=o['names'], today=o['today'], curve=curve, schedule=sched,
+hof = defaultdict(dict)                          # team -> player -> Hall of Fame class
+for l in (ROOT / 'data/hall_of_fame.txt').read_text().splitlines():
+    if l and l[0] != '#':
+        n, y, ts = l.split('|')
+        for t in ts.split(','): hof[t][n] = int(y)
+out = dict(sport='Football', first=o['first'], last=o['last'], through=o['through'], names=o['names'], today=o['today'], curve=curve, schedule=sched, hof=hof,
            points={s: round(float(c), 3) for s, c in zip(A.columns, coef)}, base={s: round(float(v), 2) for s, v in base.items()},
            fit=dict(seasons=len(J), r=round(float(r), 2), miss=round(float(err), 1)))
 row = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))

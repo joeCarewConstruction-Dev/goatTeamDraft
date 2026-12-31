@@ -20,4 +20,5 @@ curl -fsSL --retry 3 --parallel --parallel-max 8 -K "$LIST"; rm "$LIST"
 for r in NFL-Jim-Trivia-Data nfl-jim-trivia-final; do
   [ -d "$r" ] || git clone -q --depth 1 "https://github.com/ZaBrisket/$r"
 done
+[ -d nba/bref ] || git clone -q --depth 1 https://github.com/sumitrodatta/bball-reference-datasets nba/bref      # basketball
 cd ..; python3 data/skill_lines.py

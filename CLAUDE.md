@@ -16,6 +16,10 @@ A web app for drafting an all-time team from random team-and-era spins, then pro
 - Offense: QB, RB x2, WR x2, TE, offensive line (drafted as one unit)
 - Defense: defensive line (drafted as one unit), ILB, OLB x2, DB x2, SS
 
+## Basketball positions
+
+PG, SG, SF, PF, C and a sixth man, who must have come off the bench.
+
 ## Rules that matter
 
 - The app supplies the rosters. Users do not type in players.
@@ -24,16 +28,16 @@ A web app for drafting an all-time team from random team-and-era spins, then pro
 
 ## Status
 
-Football is playable. It is plain HTML and JavaScript with no build step and no dependencies.
+Football and basketball are playable. It is plain HTML and JavaScript with no build step and no dependencies.
 
-- `app/index.html`: the page. `app/engine.js`: the game rules, with no page code. `app/football.json`: generated and git-ignored; build it before running or testing.
-- `data/`: Python scripts that build `football.json` from public sources. See `README.md`.
+- `app/index.html`: the page. `app/engine.js`: the game rules, with no page code. `app/football.json`, `app/basketball.json`: generated and git-ignored; build them before running or testing.
+- `data/`: Python scripts that build those files from public sources. See `README.md`.
 
 Commands:
 
 - Run: `python3 -m http.server 8000 --directory app`, then open http://localhost:8000
 - Test: `node --test test/*.mjs`
-- Build or refresh data: `pip install pandas numpy`, then `data/fetch.sh && python3 data/build_football.py && python3 data/rate_football.py`
+- Build or refresh data: `pip install pandas numpy`, then `data/fetch.sh && python3 data/build_football.py && python3 data/rate_football.py && python3 data/build_basketball.py`
 
 ## Repository
 
