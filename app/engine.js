@@ -69,11 +69,15 @@
   const openTypes = picks => [...new Set(SLOTS.filter(s => !picks[s.id]).map(s => s.type))];
   const optionsFor = (e, open) => [e.units.OL, e.units.DL, ...e.players].filter(p => p.types.some(t => open.includes(t)));
 
-  // A random team and era with someone for an open position. A team that has been drafted from is out, in every era.
-  function spin(pool, picks, rnd = Math.random) {
+  // Teams and eras with someone for an open position. A team that has been drafted from is out, in every era.
+  function spinnable(pool, picks) {
     const open = openTypes(picks);
     const used = new Set(Object.values(picks).map(p => p.id.slice(0, p.id.indexOf('|')).replace(/\d+$/, '')));
-    const from = pool.filter(e => !used.has(e.team) && optionsFor(e, open).length);
+    return pool.filter(e => !used.has(e.team) && optionsFor(e, open).length);
+  }
+  // skip: the team being respun, so a respin always lands somewhere else
+  function spin(pool, picks, rnd = Math.random, skip = '') {
+    const from = spinnable(pool, picks).filter(e => e.team !== skip);
     return from[Math.floor(rnd() * from.length)];
   }
 
@@ -96,5 +100,5 @@
     [...games].sort((a, b) => b.p - a.p).forEach((g, i) => { g.win = i < wins; });
     return { parts, sum, margin, games, wins, losses: 17 - wins, perfect: games.reduce((a, g) => a * g.p, 1) };
   }
-  root.Engine = { SLOTS, LABEL, TYPES, buildPool, openTypes, optionsFor, spin, project, rate, winProb, nameIn };
+  root.Engine = { SLOTS, LABEL, TYPES, buildPool, openTypes, optionsFor, spinnable, spin, project, rate, winProb, nameIn };
 })(typeof window === 'undefined' ? globalThis : window);

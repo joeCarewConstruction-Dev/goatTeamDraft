@@ -1,6 +1,6 @@
 # GOAT Team Draft
 
-Spin a random NFL team and era, draft one player or line from it, and repeat until 14 positions are filled. Once you draft from a team, that team is out of later spins in every era. The app then projects your team's record in today's NFL.
+Spin a random NFL team and era, draft one player or line from it, and repeat until 14 positions are filled. Once you draft from a team, that team is out of later spins in every era. You can respin twice in a draft. The app then projects your team's record in today's NFL.
 
 ## Run it
 
