@@ -66,7 +66,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bot
 /* the spin */
 #wheel{background:var(--c1,#222);color:var(--ct,#fff);border-radius:0 0 12px 12px;padding:20px 20px 22px;box-shadow:inset 0 -9px 0 var(--c2,#555);display:grid;gap:6px;min-height:150px;align-content:center}
 #wheel h2{font-size:clamp(28px,5vw,46px)}#wheel .era{font-size:clamp(28px,5vw,46px)}#wheel p{font-weight:500}
-.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 4px}.bar p{margin-right:auto;font-weight:600}#wheel button{justify-self:start;margin-top:12px;min-height:44px;padding:8px 14px;font-size:15px;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}#wheel button:disabled{opacity:.6}#list .bar{position:sticky;top:0;z-index:2;margin:8px -4px 0;padding:8px 4px;background:var(--deep)}#list .bar button{min-height:44px;padding:8px 12px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 4px}.bar p{margin-right:auto;font-weight:600}#wheel .again{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;font-weight:600;font-size:15px}#wheel .again[hidden]{display:none}#wheel button{min-height:44px;padding:8px 14px;font-size:15px;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}#wheel button:disabled{opacity:.6}#list .bar{position:sticky;top:0;z-index:2;margin:8px -4px 0;padding:8px 4px;background:var(--deep)}#list .bar button{min-height:44px;padding:8px 12px;font-size:15px}
 .group h3{font:700 21px/1.1 'Barlow Condensed',sans-serif;margin:18px 0 6px}
 .man{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);color:var(--cardink);padding:9px 10px 9px 12px;border-radius:7px;margin-bottom:6px}
 .man .r{font:400 25px/1 Graduate,serif}.man b{font-size:17px;line-height:1.2}.man small{display:block;font-size:14px;line-height:1.35;color:var(--cardim)}
@@ -98,7 +98,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
 <div id="play">
   <section id="start">
     <h2>Build a team from any era</h2>
-    <p><span id="pitch"></span> You get <span id="spare"></span> respins in a draft. Players count at the level they played for that team in those years.</p>
+    <p><span id="pitch"></span> You get <span id="spare"></span> respins in a draft, and each one can change the team or the era. Players count at the level they played for that team in those years.</p>
     <fieldset><legend>Sport</legend><div class="opts">
       <label><input type="radio" name="sport" id="sport-football" value="football" checked><span>Football<small>NFL, 1970 to 2026</small></span></label>
       <label><input type="radio" name="sport" id="sport-basketball" value="basketball"><span>Basketball<small>NBA, 1960 to 2026</small></span></label>
@@ -118,7 +118,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
     </fieldset>
   </section>
   <section id="draft" hidden>
-    <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p><button id="respin"></button></div>
+    <div id="wheel"><h2 id="team"></h2><div class="era num" id="era"></div><p id="sub"></p><div class="again" role="group" aria-label="Respin"><button id="respin-team">Respin team</button><button id="respin-era">Respin era</button><span id="spins"></span></div></div>
     <div id="list"><div class="bar"><p id="left"></p><button class="quiet" id="over">Start over</button><button class="quiet" id="rate" aria-pressed="false">Hide ratings</button></div><div id="men"></div></div>
   </section>
   <section id="end" hidden></section>
@@ -225,18 +225,23 @@ function land() {
   clearInterval(timer); timer = 0; waiting = false; const e = at(g.spin), p = picks(); if (!E.optionsFor(e, E.openTypes(p), p, gone()).length) return roll();      // the other player just took the last one
   face(e); $('list').hidden = false; men(); respins(); duo(); $('say').textContent = `${e.name}, ${e.era}`;
 }
-const respinsLeft = () => E.RESPINS - (g.respins || 0);
+const respinsLeft = () => Math.max(0, E.RESPINS - (g.respins || 0));
 function respins() {
-  const n = respinsLeft(); $('respin').hidden = false; $('respin').textContent = n ? `Respin (${n} left)` : 'No respins left'; $('respin').disabled = !n || !!timer;
+  const n = respinsLeft(), e = at(g.spin); $('respin-team').parentNode.hidden = false; $('spins').textContent = n ? plural(n, 'respin') + ' left' : 'No respins left';
+  for (const what of ['team', 'era']) {
+    const b = $('respin-' + what), none = !E.spinnable(E.respinTo(pool, e, what), picks(), gone()).length;
+    b.disabled = !n || !!timer || none; b.title = !n ? '' : none ? `No other ${what} to land on` : what === 'team' ? `Another team, ${e.era}` : `The ${nick(e.name)} in another era`;
+  }
 }
 // Undoing a pick keeps the spin that followed it, so undo cannot be used as a free respin.
-function roll(skip) {
-  const p = picks(), kept = !skip && g.ahead && g.ahead.pop(), ok = kept && E.spinnable(pool, p, gone()).find(e => e.id === kept);
-  const e = ok || E.spin(pool, p, Math.random, skip, gone()); g.spin = e.id; waiting = false; save();
+// among: the teams and eras a respin can land on. Without it, every team and era is in play.
+function roll(among) {
+  const p = picks(), kept = !among && g.ahead && g.ahead.pop(), ok = kept && E.spinnable(pool, p, gone()).find(e => e.id === kept);
+  const e = ok || E.spin(among || pool, p, Math.random, gone()); g.spin = e.id; waiting = false; save();
   show('draft'); field();
   if (still.matches) return land();
   $('list').hidden = true; $('sub').textContent = ''; let i = 0; clearInterval(timer);
-  timer = setInterval(() => { if (++i > 11) land(); else { face(pool[Math.floor(Math.random() * pool.length)]); $('sub').textContent = ''; } }, 85);
+  timer = setInterval(() => { if (++i > 11) land(); else { const x = among || pool; face(x[Math.floor(Math.random() * x.length)]); $('sub').textContent = ''; } }, 85);
   respins();
 }
 function take(man, type) {
@@ -305,7 +310,7 @@ function myTurn() { if (!g.vs) return true; const r = rival(); return !!r && Ver
 // Whose move it is. A spin comes at the start of a turn, and there is no clock.
 function next() { if (!myTurn()) wait(); else if (g.spin) { show('draft'); field(); land(); } else roll(); }
 function wait() {
-  clearInterval(timer); timer = 0; waiting = true; const r = rival(); show('draft'); field(); $('list').hidden = true; $('respin').hidden = true;
+  clearInterval(timer); timer = 0; waiting = true; const r = rival(); show('draft'); field(); $('list').hidden = true; $('respin-team').parentNode.hidden = true;
   if (r && r.spin) { face(r.spin); $('sub').textContent = `${r.name} is picking.`; return; }
   $('wheel').style.cssText = ''; $('era').textContent = ''; $('team').textContent = `Waiting for ${r ? r.name : 'the other player'}`; $('sub').textContent = r ? 'Their spin shows here.' : 'The draft starts when they join.';
 }
@@ -397,7 +402,10 @@ for (const id of ['again', 'over']) {
   b.onblur = calm;
   b.onclick = () => { if (b.dataset.sure || !g || !g.picks.length || g.picks.length === total()) { calm(); reset(); } else { b.dataset.sure = 1; b.textContent = 'Lose this draft?'; b.focus(); setTimeout(calm, 4000); } };
 }
-$('respin').onclick = () => { if (timer || respinsLeft() < 1) return; g.respins = (g.respins || 0) + 1; roll(at(g.spin).team); };
+for (const what of ['team', 'era']) $('respin-' + what).onclick = () => {
+  const to = E.respinTo(pool, at(g.spin), what); if (timer || respinsLeft() < 1 || !E.spinnable(to, picks(), gone()).length) return;
+  g.respins = (g.respins || 0) + 1; roll(to);
+};
 $('undo').onclick = () => { if (g.picks.length < total()) { if (g.spin) (g.ahead ||= []).push(g.spin); } const [, spin] = g.picks.pop(); g.spin = spin; save(); next(); };
 // Each sport's rosters are fetched the first time that sport is chosen.
 const loaded = {}, HOW = {

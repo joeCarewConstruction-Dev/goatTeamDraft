@@ -45,7 +45,7 @@
   function make(sport) {
   const { label: LABEL, show: SHOW, games: GAMES, spread: SPREAD, home: HOME, cap: CAP, repeat: REPEAT } = SPORTS[sport];
   const SLOTS = SPORTS[sport].slots.map(([id, type]) => ({ id, type })), TYPES = Object.keys(LABEL);
-  const RESPINS = Math.floor(SLOTS.length * 2 / 5);      // two for every five positions
+  const RESPINS = Math.max(3, Math.floor(SLOTS.length * 3 / 10));      // three for every ten positions, and at least three
 
   // Every team and era the wheel can land on, for an interval of 5 or 10 years.
   function buildPool(data, span) {
@@ -138,9 +138,10 @@
     const can = new Set(optionsFor(e, openTypes(picks), picks, gone).flatMap(p => p.types));
     return .5 ** n * SLOTS.filter(x => !picks[x.id] && can.has(x.type)).length / SLOTS.length;
   }
-  // skip: the team being respun, so a respin always lands somewhere else
-  function spin(pool, picks, rnd = Math.random, skip = '', gone = NONE) {
-    const from = spinnable(pool, picks, gone).filter(e => e.team !== skip), w = from.map(e => odds(e, picks, gone));
+  // Where a respin can land: another team in the same era, or another era of the same team.
+  const respinTo = (pool, e, what) => pool.filter(x => what === 'team' ? x.from === e.from && x.team !== e.team : x.team === e.team && x.from !== e.from);
+  function spin(pool, picks, rnd = Math.random, gone = NONE) {
+    const from = spinnable(pool, picks, gone), w = from.map(e => odds(e, picks, gone));
     let x = rnd() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < from.length; i++) if ((x -= w[i]) < 0) return from[i];
     return from[from.length - 1];
@@ -182,7 +183,7 @@
     const odds = (i, x, y) => x === 4 ? 1 : y === 4 ? 0 : (p => p * odds(i + 1, x + 1, y) + (1 - p) * odds(i + 1, x, y + 1))(winProb(gap + at[i] * HOME));
     return { games, a: won.a, b: won.b, chance: odds(0, 0, 0) };
   }
-  return { sport, RESPINS, keyOf, series, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
+  return { sport, RESPINS, keyOf, series, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, respinTo, spin, project, rate, winProb, nameIn };
   }
   root.Engine = { football: make('football'), basketball: make('basketball'), baseball: make('baseball') };
 })(typeof window === 'undefined' ? globalThis : window);

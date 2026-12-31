@@ -11,7 +11,7 @@ for (const sport of ['football', 'basketball', 'baseball']) test(`${sport}: two 
   for (let k = 0; k < 12; k++) {
     const sides = [{}, {}], taken = i => new Set(Object.values(sides[i]).map(E.keyOf));
     while (E.openTypes(sides[1]).length) for (const i of [0, 1]) {
-      const p = sides[i], gone = taken(1 - i), open = E.openTypes(p), o = E.optionsFor(E.spin(pool, p, Math.random, '', gone), open, p, gone); assert.ok(o.length);
+      const p = sides[i], gone = taken(1 - i), open = E.openTypes(p), o = E.optionsFor(E.spin(pool, p, Math.random, gone), open, p, gone); assert.ok(o.length);
       const m = i ? o[Math.floor(Math.random() * o.length)] : o.sort((a, b) => b.rating - a.rating)[0]; assert.ok(!gone.has(E.keyOf(m)));
       p[E.SLOTS.find(s => !p[s.id] && m.types.includes(s.type)).id] = m;
     }

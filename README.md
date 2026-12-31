@@ -1,6 +1,6 @@
 # GOAT Team Draft
 
-Pick football, basketball or baseball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 15 in football, five starters and a sixth man in basketball, or eight fielders, a DH, a utility player, three starters, two middle relievers and a closer in baseball. A football or baseball team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. You can respin twice in a draft. The app then projects your team's record in today's NFL, NBA or MLB.
+Pick football, basketball or baseball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 15 in football, five starters and a sixth man in basketball, or eight fielders, a DH, a utility player, three starters, two middle relievers and a closer in baseball. A football or baseball team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. A draft has a few respins, each of which can change the team or the era. The app then projects your team's record in today's NFL, NBA or MLB.
 
 ## Run it
 
@@ -71,7 +71,7 @@ A star marks a player who was an All-Star (or Pro Bowler), won a major award or 
 
 ## Respins
 
-A draft allows two respins for every five positions, rounded down: six in football, two in basketball and six in baseball. In a two-player draft each player has that many.
+A draft allows three respins for every ten positions, rounded down, and at least three: four in football, three in basketball and four in baseball. To change that, edit `RESPINS` in `app/engine.js`. In a two-player draft each player has that many. Each respin changes either the team, keeping the era, or the era, keeping the team; both come out of the same total. A respin is final: the old spin cannot be taken back.
 
 ## Perfect records
 

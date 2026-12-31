@@ -65,9 +65,15 @@ test('strength of schedule balances out and matches known seasons', () => {
   assert.equal(Object.keys(by).length, data.meta.last - data.meta.first + 1);
   assert.ok(data.meta.schedule.LAR.find(x => x[0] === 1999)[1] < -3);      // the 1999 Rams had one of the softest schedules ever
 });
-test('respins are 40% of the positions, rounded down', () => assert.deepEqual(['football', 'basketball', 'baseball'].map(s => globalThis.Engine[s].RESPINS), [6, 2, 6]));
-test('a respin never lands on the same team', () => {
-  for (let i = 0; i < 500; i++) assert.notEqual(E.spin(pools[10], {}, Math.random, 'DAL').team, 'DAL');
+test('respins are 30% of the positions, rounded down, and at least three', () => assert.deepEqual(['football', 'basketball', 'baseball'].map(s => globalThis.Engine[s].RESPINS), [4, 3, 4]));
+test('a respin changes the team or the era, and keeps the other', () => {
+  for (const s of [5, 10]) {
+    const e = pools[s].find(x => x.id === 'DAL1990');
+    for (let i = 0; i < 200; i++) {
+      const t = E.spin(E.respinTo(pools[s], e, 'team'), {}), y = E.spin(E.respinTo(pools[s], e, 'era'), {});
+      assert.notEqual(t.team, 'DAL'); assert.equal(t.from, 1990); assert.equal(y.team, 'DAL'); assert.notEqual(y.from, 1990);
+    }
+  }
 });
 test('a Hall of Famer gets a bust only with the team he earned it with', () => {
   assert.ok(find(10, 'NE2000', 'Tom Brady').hof); assert.equal(find(10, 'TB2020', 'Tom Brady').hof, 0);
