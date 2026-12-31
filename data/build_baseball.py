@@ -137,14 +137,15 @@ W['n'] = n; r = n / 162
 fg = W[FIELD[:8]]; of = W[['LF', 'CF', 'RF']].sum(axis=1)
 W['ut'] = sum((W[c] >= 8 * r).astype(int) for c in FIELD[:5]) + (of >= 8 * r) >= 3
 W['sv'] = [PL.get((back.get(p, p), y, t), PL.get((p, y, t), [0] * 6))[2] for p, y, t in zip(W.pid, W.y, W.t)]
-W['sp'] = (W.gs >= 8 * r) & (W.gs >= W.gp / 2); W['mr'] = ~W.sp & (W.gp >= 20 * r) & (W.gs <= W.gp / 4) & (W.sv < 15 * r)
+W['sp'] = (W.gs >= 8 * r) & (W.gs >= W.gp / 2); pen = ~W.sp & (W.gp >= 20 * r) & (W.gs <= W.gp / 4)
+W['cl'] = pen & (W.sv >= 15 * r); W['mr'] = pen & ~W.cl
 hit = W.pa >= 60 * r
 W['main'] = fg.idxmax(axis=1).where(fg.max(axis=1) >= 15 * r)
 
 # ---------- how value turns into winning margin (runs a game) ----------
 rows = {}
 for k, d in W.groupby(['t', 'y']):
-    h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vp.head(4).nlargest(2).sum()
+    h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vp.head(4).nlargest(2).sum() + d[d.cl].vp.nlargest(1).sum()      # the bullpen: two middle men and a closer
     rows[k] = dict(nine=nine, sp=s, mr=q, rest=d.vb.sum() + d.vp.sum() - nine - s - q)
 X = pd.DataFrame(rows).T; X.index.names = ['t', 'y']; J = X.join((margin + pd.Series({k: sum(v) for k, v in SOS.items()}).rename_axis(['t', 'y'])).rename('m'), how='inner')
 Z = J - J.groupby('y').transform('mean'); M = Z[list(X)].values; fit = lambda a, b: np.linalg.solve(a.T @ a + 5 * np.eye(a.shape[1]), a.T @ b)
@@ -157,7 +158,7 @@ wp = S.assign(w=S.pf > S.pa).groupby(['t', 'y']).agg(w=('w', 'mean'), m=('pf', '
 R = W[W.y > LAST - 3]; base = {}
 for p in FIELD[:8]: base[p] = R[R.main == p].sort_values('pa', ascending=False).groupby(['t', 'y']).head(1).vb.mean()
 base['DH'] = R[R.pa >= 60].sort_values('DH', ascending=False).groupby(['t', 'y']).head(1).vd.mean(); base['UT'] = R[R.ut].sort_values('pa', ascending=False).groupby(['t', 'y']).head(1).vb.mean()
-base['SP'] = R[R.sp].sort_values('gs', ascending=False).groupby(['t', 'y']).head(3).vp.mean(); base['MR'] = R[R.mr].sort_values('ip', ascending=False).groupby(['t', 'y']).head(3).vp.mean()
+base['SP'] = R[R.sp].sort_values('gs', ascending=False).groupby(['t', 'y']).head(3).vp.mean(); base['MR'] = R[R.mr].sort_values('ip', ascending=False).groupby(['t', 'y']).head(3).vp.mean(); base['CL'] = R[R.cl].sort_values('sv', ascending=False).groupby(['t', 'y']).head(1).vp.mean()
 
 # ---------- rating curves, on ten-year windows ----------
 def best3(v): v = sorted(v)[-3:]; return sum(v) / len(v) * (len(v) + (3 - len(v)) * .75) / 3
@@ -166,7 +167,7 @@ def curve(mask, col, k):
     v = sorted(W[mask].groupby(['t', 'dec', 'pid'])[col].apply(best3), reverse=True); q = lambda f: v[min(len(v) - 1, int(f * pairs * k))]
     return [[round(float(a), 2), b] for a, b in [(min(-1, v[-1]), 40), (q(1.6), 60), (q(.99), 67), (q(.6), 74), (q(.3), 82), (q(.1), 90), (q(.03), 95), (q(.004), 99)]]
 fielders = curve(hit & W.main.notna(), 'vb', 8)
-curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vp', 2)}
+curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vp', 2), 'CL': curve(W.cl, 'vp', 1)}
 
 players = []; f2 = lambda x: round(float(x), 2)
 for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
@@ -180,16 +181,17 @@ for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
             ex = {'DH': f2(x['vd'])}
             if x['ut']: ex['UT'] = f2(x['vb'])
             h.append([int(x['y']), f2(x['vb']), star(x['y']), line(BL, x['y']), pos, ex])
-        if x['sp'] or x['mr']: p.append([int(x['y']), f2(x['vp']), star(x['y']), line(PL, x['y']), [], {'SP' if x['sp'] else 'MR': f2(x['vp'])}])
+        role = next((k for k in ('sp', 'mr', 'cl') if x[k]), None)
+        if role: p.append([int(x['y']), f2(x['vp']), star(x['y']), line(PL, x['y']), [], {role.upper(): f2(x['vp'])}])
     nm = d.name.iloc[-1]
     if h and max(max(z[1], z[5]['DH']) for z in h) >= .5: players.append([nm, t, None, h])
     if p and max(z[1] for z in p) >= .3: players.append([nm, t, None, p])
 g26 = {t: (margin[(t, LAST)], int((S[(S.y == LAST) & (S.t == t)].pf > S[(S.y == LAST) & (S.t == t)].pa).sum())) for t in names}
 meta = dict(sport='Baseball', first=FIRST, last=LAST, through=str(g[g.season == LAST].date.max()), names=names,
             today={t: [round(float(m * .85), 2), w, int(games[(t, LAST)]) - w] for t, (m, w) in g26.items()}, curve=curves,
-            points={**{p: round(float(coef['nine']), 4) for p in FIELD}, 'UT': round(float(coef['nine']) * .6, 4), 'SP': round(float(coef['sp']), 4), 'MR': round(float(coef['mr']), 4)},
+            points={**{p: round(float(coef['nine']), 4) for p in FIELD}, 'UT': round(float(coef['nine']) * .6, 4), 'SP': round(float(coef['sp']) * 3, 4), 'MR': round(float(coef['mr']) * 2, 4), 'CL': round(float(coef['mr']), 4)},
             base={k: f2(v) for k, v in base.items()}, schedule={t: [[int(y), round(float(sum(SOS[(t, y)])), 2)] for y in sorted(q for u, q in SOS if u == t)] for t in names}, fit=dict(seasons=len(J)))
 row = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
 out = ROOT / 'app/baseball.json'
 out.write_text('{"meta":' + row(meta) + ',\n"seasons":' + row([[t, int(y)] for t, y in sorted(SOS)]) + ',\n"players":[\n' + ',\n'.join(map(row, players)) + '\n]}\n')
-print(len(players), 'entries', meta['base'], meta['points'], curves['C'], curves['MR'], out.stat().st_size)
+print(len(players), 'entries', meta['base'], meta['points'], curves['C'], curves['MR'], curves['CL'], out.stat().st_size)

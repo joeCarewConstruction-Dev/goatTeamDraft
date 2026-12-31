@@ -33,14 +33,14 @@
   function nameIn(names, y) { let n = names[0][1]; for (const [from, x] of names) if (from <= y) n = x; return n; }
 
   // Baseball: any hitter can be the DH, rated on his bat alone. A utility player covered three or more positions in a season.
-  // Middle relievers are rated on seasons in the bullpen without the closer's job.
+  // Middle relievers are rated on seasons in the bullpen without the closer's job, and closers on seasons with it.
   SPORTS.baseball = {
    slots: [['C', 'C'], ['1B', '1B'], ['2B', '2B'], ['3B', '3B'], ['SS', 'SS'], ['LF', 'LF'], ['CF', 'CF'], ['RF', 'RF'], ['DH', 'DH'], ['UT', 'UT'],
-    ['SP1', 'SP'], ['SP2', 'SP'], ['SP3', 'SP'], ['MR1', 'MR'], ['MR2', 'MR']],
-   label: { C: 'Catcher', '1B': 'First base', '2B': 'Second base', '3B': 'Third base', SS: 'Shortstop', LF: 'Left field', CF: 'Center field', RF: 'Right field', DH: 'Designated hitter', UT: 'Utility player', SP: 'Starting pitcher', MR: 'Middle reliever' },
-   show: { C: 3, '1B': 3, '2B': 3, '3B': 3, SS: 3, LF: 3, CF: 3, RF: 3, DH: 5, UT: 4, SP: 6, MR: 5 },
+    ['SP1', 'SP'], ['SP2', 'SP'], ['SP3', 'SP'], ['MR1', 'MR'], ['MR2', 'MR'], ['CL', 'CL']],
+   label: { C: 'Catcher', '1B': 'First base', '2B': 'Second base', '3B': 'Third base', SS: 'Shortstop', LF: 'Left field', CF: 'Center field', RF: 'Right field', DH: 'Designated hitter', UT: 'Utility player', SP: 'Starting pitcher', MR: 'Middle reliever', CL: 'Closer' },
+   show: { C: 3, '1B': 3, '2B': 3, '3B': 3, SS: 3, LF: 3, CF: 3, RF: 3, DH: 5, UT: 4, SP: 6, MR: 5, CL: 3 },
    repeat: true,
-   games: 162, spread: 4, home: .35, cap: 2.6,       // runs a game; the best real teams average about 2
+   games: 162, spread: 4, home: .35, cap: 2.2,       // runs a game; the best real teams average about 2
   };
   function make(sport) {
   const { label: LABEL, show: SHOW, games: GAMES, spread: SPREAD, home: HOME, cap: CAP, repeat: REPEAT } = SPORTS[sport];

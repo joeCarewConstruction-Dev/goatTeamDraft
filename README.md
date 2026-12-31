@@ -1,6 +1,6 @@
 # GOAT Team Draft
 
-Pick football, basketball or baseball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 15 in football, five starters and a sixth man in basketball, or eight fielders, a DH, a utility player, three starters and two middle relievers in baseball. A football or baseball team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. You can respin twice in a draft. The app then projects your team's record in today's NFL, NBA or MLB.
+Pick football, basketball or baseball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 15 in football, five starters and a sixth man in basketball, or eight fielders, a DH, a utility player, three starters, two middle relievers and a closer in baseball. A football or baseball team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. You can respin twice in a draft. The app then projects your team's record in today's NFL, NBA or MLB.
 
 ## Run it
 
@@ -58,7 +58,7 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 ## How baseball ratings work
 
 - A season's value is wins above replacement for that team, per 162 games, adjusted for the pitching or hitting faced. Any hitter can be the DH, rated on his bat alone.
-- A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves. Both are rated on those seasons only.
+- A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves, and a closer with 15 or more. All are rated on those seasons only.
 
 ## Perfect records
 

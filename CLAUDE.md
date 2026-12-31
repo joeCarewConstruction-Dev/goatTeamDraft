@@ -22,7 +22,7 @@ PG, SG, SF, PF, C and a sixth man, who must have come off the bench.
 
 ## Baseball positions
 
-C, 1B, 2B, 3B, SS, LF, CF, RF, DH, utility player, SP x3, middle reliever x2.
+C, 1B, 2B, 3B, SS, LF, CF, RF, DH, utility player, SP x3, middle reliever x2, closer.
 
 ## Rules that matter
 

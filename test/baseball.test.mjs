@@ -7,12 +7,17 @@ const data = JSON.parse(readFileSync(new URL('../app/baseball.json', import.meta
 const pools = { 5: E.buildPool(data, 5), 10: E.buildPool(data, 10) };
 const team = id => pools[10].find(e => e.id === id), find = (id, name, type) => team(id).players.find(p => p.name === name && (!type || p.types.includes(type)));
 
-test('the lineup has the fifteen spots asked for', () => assert.deepEqual(E.SLOTS.map(s => s.id), ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'UT', 'SP1', 'SP2', 'SP3', 'MR1', 'MR2']));
+test('the lineup has the sixteen spots asked for', () => assert.deepEqual(E.SLOTS.map(s => s.id), ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'UT', 'SP1', 'SP2', 'SP3', 'MR1', 'MR2', 'CL']));
 test('players are rated by the team, era and role they came from', () => {
   assert.ok(find('SFG2000', 'Barry Bonds', 'LF').rating >= 97); assert.ok(find('CIN1970', 'Johnny Bench', 'C').rating >= 95);
   assert.ok(find('ANA2010', 'Albert Pujols', '1B').rating < find('STL2000', 'Albert Pujols', '1B').rating - 15);
   assert.ok(find('NYY1990', 'Mariano Rivera', 'MR')); assert.ok(!find('NYY2000', 'Mariano Rivera', 'MR'));      // he closed from 1997
+  assert.ok(find('NYY2000', 'Mariano Rivera', 'CL').rating >= 90); assert.ok(find('ATH1980', 'Dennis Eckersley', 'CL')); assert.ok(find('SDP1990', 'Trevor Hoffman', 'CL'));
   assert.ok(find('TBD2010', 'Ben Zobrist', 'UT')); assert.ok(find('SEA1990', 'Edgar Martinez', 'DH').rating >= 90);
+});
+test('a win of value counts about the same from a starter, a reliever or a hitter', () => {
+  const each = t => data.meta.points[t] / E.SLOTS.filter(s => s.type === t).length;
+  for (const t of ['SP', 'MR', 'CL']) assert.ok(each(t) / each('CF') > .8 && each(t) / each('CF') < 1.4, t);
 });
 test('the wheel covers 1970 to 2026, under the names of the time', () => {
   assert.equal(Math.min(...pools[10].map(e => e.first)), 1970); assert.equal(Math.max(...pools[10].map(e => e.last)), 2026);
@@ -30,6 +35,6 @@ test('drafts always finish, and 162 games are played', () => {
       const o = E.optionsFor(E.spin(pools[s], picks), E.openTypes(picks), picks), m = o[Math.floor(Math.random() * o.length)];
       picks[E.SLOTS.find(x => !picks[x.id] && m.types.includes(x.type)).id] = m;
     }
-    const r = E.project(data.meta, picks); assert.equal(r.wins + r.losses, 162); assert.equal(r.games.filter(g => g.win).length, r.wins); assert.equal(new Set(Object.values(picks).map(p => p.name)).size, 15);
+    const r = E.project(data.meta, picks); assert.equal(r.wins + r.losses, 162); assert.equal(r.games.filter(g => g.win).length, r.wins); assert.equal(new Set(Object.values(picks).map(p => p.name)).size, 16);
   }
 });
