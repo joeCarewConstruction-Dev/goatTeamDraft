@@ -45,6 +45,7 @@
   function make(sport) {
   const { label: LABEL, show: SHOW, games: GAMES, spread: SPREAD, home: HOME, cap: CAP, repeat: REPEAT } = SPORTS[sport];
   const SLOTS = SPORTS[sport].slots.map(([id, type]) => ({ id, type })), TYPES = Object.keys(LABEL);
+  const RESPINS = Math.floor(SLOTS.length * 2 / 5);      // two for every five positions
 
   // Every team and era the wheel can land on, for an interval of 5 or 10 years.
   function buildPool(data, span) {
@@ -179,7 +180,7 @@
     const odds = (i, x, y) => x === 4 ? 1 : y === 4 ? 0 : (p => p * odds(i + 1, x + 1, y) + (1 - p) * odds(i + 1, x, y + 1))(winProb(gap + at[i] * HOME));
     return { games, a: won.a, b: won.b, chance: odds(0, 0, 0) };
   }
-  return { sport, keyOf, series, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
+  return { sport, RESPINS, keyOf, series, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
   }
   root.Engine = { football: make('football'), basketball: make('basketball'), baseball: make('baseball') };
 })(typeof window === 'undefined' ? globalThis : window);

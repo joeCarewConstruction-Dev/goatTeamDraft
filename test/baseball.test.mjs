@@ -13,20 +13,21 @@ test('players are rated by the team, era and role they came from', () => {
   assert.ok(find('ANA2010', 'Albert Pujols', '1B').rating < find('STL2000', 'Albert Pujols', '1B').rating - 15);
   assert.ok(find('NYY1990', 'Mariano Rivera', 'MR')); assert.ok(!find('NYY2000', 'Mariano Rivera', 'MR'));      // he closed from 1997
   assert.ok(find('NYY2000', 'Mariano Rivera', 'CL').rating >= 90); assert.ok(find('ATH1980', 'Dennis Eckersley', 'CL')); assert.ok(find('SDP1990', 'Trevor Hoffman', 'CL'));
+  assert.ok(find('NYY1920', 'Babe Ruth', 'RF').rating === 99); assert.ok(find('BOS1910', 'Babe Ruth', 'SP')); assert.ok(find('MIN1910', 'Walter Johnson', 'SP').rating === 99); assert.ok(!find('MIN1910', 'Walter Johnson', 'CL'));
   assert.ok(find('TBD2010', 'Ben Zobrist', 'UT')); assert.ok(find('SEA1990', 'Edgar Martinez', 'DH').rating >= 90);
 });
 test('a win of value counts about the same from a starter, a reliever or a hitter', () => {
   const each = t => data.meta.points[t] / E.SLOTS.filter(s => s.type === t).length;
   for (const t of ['SP', 'MR', 'CL']) assert.ok(each(t) / each('CF') > .8 && each(t) / each('CF') < 1.4, t);
 });
-test('the wheel covers 1970 to 2026, under the names of the time', () => {
-  assert.equal(Math.min(...pools[10].map(e => e.first)), 1970); assert.equal(Math.max(...pools[10].map(e => e.last)), 2026);
-  assert.equal(team('WSN1980').name, 'Montreal Expos'); assert.equal(team('CLE1990').name, 'Cleveland Indians'); assert.equal(team('ATH1980').name, 'Oakland Athletics'); assert.equal(team('ANA2020').name, 'Los Angeles Angels');
+test('the wheel covers 1910 to 2026, under the names of the time', () => {
+  assert.equal(Math.min(...pools[10].map(e => e.first)), 1910); assert.equal(Math.max(...pools[10].map(e => e.last)), 2026);
+  assert.equal(team('WSN1980').name, 'Montreal Expos'); assert.equal(team('BAL1920').name, 'St. Louis Browns'); assert.equal(team('LAD1940').name, 'Brooklyn Dodgers'); assert.equal(team('CLE1990').name, 'Cleveland Indians'); assert.equal(team('ATH1980').name, 'Oakland Athletics'); assert.equal(team('ANA2020').name, 'Los Angeles Angels');
 });
 test('every team and era has someone at nearly every spot', () => {
   const thin = [];
   for (const s of [5, 10]) for (const e of pools[s]) for (const t of E.TYPES) if (!E.optionsFor(e, [t]).length) thin.push(e.id + ' ' + t);
-  assert.ok(thin.length < 40, thin.join());
+  assert.ok(thin.length < 120, thin.join());
 });
 test('drafts always finish, and 162 games are played', () => {
   for (const s of [5, 10]) for (let i = 0; i < 100; i++) {

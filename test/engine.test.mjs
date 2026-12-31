@@ -57,6 +57,7 @@ test('strength of schedule balances out and matches known seasons', () => {
   assert.equal(Object.keys(by).length, data.meta.last - data.meta.first + 1);
   assert.ok(data.meta.schedule.LAR.find(x => x[0] === 1999)[1] < -3);      // the 1999 Rams had one of the softest schedules ever
 });
+test('respins are 40% of the positions, rounded down', () => assert.deepEqual(['football', 'basketball', 'baseball'].map(s => globalThis.Engine[s].RESPINS), [6, 2, 6]));
 test('a respin never lands on the same team', () => {
   for (let i = 0; i < 500; i++) assert.notEqual(E.spin(pools[10], {}, Math.random, 'DAL').team, 'DAL');
 });

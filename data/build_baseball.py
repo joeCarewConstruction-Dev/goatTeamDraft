@@ -11,7 +11,7 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / '.cache/mlb'
 L, K, ERA = C / 'lahman/data', C / 'R-Baseball-Experiments/data_cache', C / 'baseball-analytics/baseball_construction/data/era'
-FIRST, LAST, RPW = 1970, 2026, 9.7                # RPW: runs per win
+FIRST, LAST, RPW = 1910, 2026, 9.7                # RPW: runs per win
 lah = lambda f: pd.read_csv(L / f'{f}.csv', encoding='utf-8-sig', low_memory=False)
 norm = lambda s: re.sub(r'[^a-z ]', '', unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower())
 short = lambda s: re.sub(r'\s+(jr|sr|ii|iii|iv)$', '', norm(s)).replace(' ', '')
@@ -19,7 +19,8 @@ short = lambda s: re.sub(r'\s+(jr|sr|ii|iii|iv)$', '', norm(s)).replace(' ', '')
 # ---------- franchises ----------
 FR = dict(LAA='ANA', CAL='ANA', OAK='ATH', MIA='FLA', MON='WSN', TBR='TBD', WSA='TEX')
 fr = lambda c: FR.get(c, c)
-Tm = lah('Teams'); Tm = Tm[Tm.yearID >= FIRST]; Tm['t'] = Tm.franchID.map(lambda f: 'ATH' if f == 'OAK' else f)
+Tm = lah('Teams'); Tm = Tm[(Tm.yearID >= FIRST) & Tm.lgID.isin(['AL', 'NL'])]      # the Federal League and the Negro Leagues are not covered: our game scores leave them out, so schedules cannot be rated
+Tm["t"] = Tm.franchID.map(lambda f: 'ATH' if f == 'OAK' else f)
 TEAM = {(r.teamID, r.yearID): r.t for r in Tm.itertuples()}
 names = {}
 for t, d in Tm.sort_values('yearID').groupby('t'):
@@ -50,7 +51,7 @@ print('team seasons', len(margin), 'games', games.xs(LAST, level='y').min(), gam
 
 # ---------- WAR ----------
 # To 2024: Neil Paine's average of Baseball-Reference and FanGraphs, split by team.
-N = pd.read_csv(C / 'neil/jeffbagwell_war_historical_2025.csv', low_memory=False); N = N[N.year_ID.between(FIRST, LAST - 2)]
+N = pd.read_csv(C / 'neil/jeffbagwell_war_historical_2025.csv', low_memory=False); N = N[N.year_ID.between(FIRST, LAST - 2) & N.franch_ID.isin(set(names))]
 FIELD = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH']
 W = pd.DataFrame(dict(pid=N.key_bbref, name=N.player_name, y=N.year_ID, t=N.franch_ID, pa=N.pa, bat=N.bwar162, stick=(N.bat162 + N.bsr162 + N.rep162 - 17.5 * N.pa / 650) / RPW,
                       ip=N.innings, gp=N.g_pitch.fillna(0), gs=N.starts.fillna(0), pit=N.pwar162, **{f: N[f'gms_{f}'].fillna(0) for f in FIELD}))
@@ -112,7 +113,7 @@ assert set(W.t) == set(names), set(W.t) ^ set(names)
 
 # ---------- box score lines and All-Stars ----------
 def lines(f, cols):
-    d = lah(f); d = d[d.yearID.between(FIRST, 2025)]; d['t'] = [TEAM[k] for k in zip(d.teamID, d.yearID)]
+    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'])].copy(); d['t'] = [TEAM[k] for k in zip(d.teamID, d.yearID)]
     return {k: list(map(int, v)) for k, v in zip(d.groupby(['playerID', 'yearID', 't']).groups, d.groupby(['playerID', 'yearID', 't'])[cols].sum().values)}
 BL, PL = lines('Batting', ['AB', 'H', 'HR', 'RBI', 'SB']), lines('Pitching', ['W', 'L', 'SV', 'IPouts', 'ER', 'SO'])
 key = {(i, y): 1 for i, y in zip(*[lah('AllstarFull')[c] for c in ('playerID', 'yearID')])}; s26 = pd.read_csv(K / f'supp_AllstarFull_{LAST}.csv'); key.update({(i, LAST): 1 for i in s26.playerID})
@@ -137,15 +138,20 @@ W['n'] = n; r = n / 162
 fg = W[FIELD[:8]]; of = W[['LF', 'CF', 'RF']].sum(axis=1)
 W['ut'] = sum((W[c] >= 8 * r).astype(int) for c in FIELD[:5]) + (of >= 8 * r) >= 3
 W['sv'] = [PL.get((back.get(p, p), y, t), PL.get((p, y, t), [0] * 6))[2] for p, y, t in zip(W.pid, W.y, W.t)]
-W['sp'] = (W.gs >= 8 * r) & (W.gs >= W.gp / 2); pen = ~W.sp & (W.gp >= 20 * r) & (W.gs <= W.gp / 4)
-W['cl'] = pen & (W.sv >= 15 * r); W['mr'] = pen & ~W.cl
+W['sp'] = (W.gs >= 8 * r) & (W.gs >= W.gp / 2); # Relievers came out of the bullpen in at least three quarters of 20 games. Before 1970 few men did that, so half of his games and ten times in relief is enough,
+# and only the relief part of his value counts, estimated at two innings an outing against eight a start.
+old = W.y < 1970; rel = W.gp - W.gs; W['pen'] = np.where(old, 2 * rel / (2 * rel + 8 * W.gs).clip(lower=1), 1)
+pen = ~W.sp & np.where(old, (rel >= 10 * r) & (W.gs <= W.gp / 2), (W.gp >= 20 * r) & (W.gs <= W.gp / 4))
+# The closer had 15 saves, or the most on the team where no reliever got there.
+lead = W.sv.where(pen).groupby([W.t, W.y]).transform('max'); W['cl'] = pen & (W.sv > 0) & ((W.sv >= 15 * r) | (W.sv == lead) & (lead < 15 * r)); W['mr'] = pen & ~W.cl
 hit = W.pa >= 60 * r
+W['vr'] = W.vp * W.pen
 W['main'] = fg.idxmax(axis=1).where(fg.max(axis=1) >= 15 * r)
 
 # ---------- how value turns into winning margin (runs a game) ----------
 rows = {}
 for k, d in W.groupby(['t', 'y']):
-    h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vp.head(4).nlargest(2).sum() + d[d.cl].vp.nlargest(1).sum()      # the bullpen: two middle men and a closer
+    h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vr.head(4).nlargest(2).sum() + d[d.cl].vr.nlargest(1).sum()      # the bullpen: two middle men and a closer
     rows[k] = dict(nine=nine, sp=s, mr=q, rest=d.vb.sum() + d.vp.sum() - nine - s - q)
 X = pd.DataFrame(rows).T; X.index.names = ['t', 'y']; J = X.join((margin + pd.Series({k: sum(v) for k, v in SOS.items()}).rename_axis(['t', 'y'])).rename('m'), how='inner')
 Z = J - J.groupby('y').transform('mean'); M = Z[list(X)].values; fit = lambda a, b: np.linalg.solve(a.T @ a + 5 * np.eye(a.shape[1]), a.T @ b)
@@ -167,7 +173,7 @@ def curve(mask, col, k):
     v = sorted(W[mask].groupby(['t', 'dec', 'pid'])[col].apply(best3), reverse=True); q = lambda f: v[min(len(v) - 1, int(f * pairs * k))]
     return [[round(float(a), 2), b] for a, b in [(min(-1, v[-1]), 40), (q(1.6), 60), (q(.99), 67), (q(.6), 74), (q(.3), 82), (q(.1), 90), (q(.03), 95), (q(.004), 99)]]
 fielders = curve(hit & W.main.notna(), 'vb', 8)
-curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vp', 2), 'CL': curve(W.cl, 'vp', 1)}
+curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vr', 2), 'CL': curve(W.cl, 'vr', 1)}
 
 players = []; f2 = lambda x: round(float(x), 2)
 for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
@@ -182,7 +188,7 @@ for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
             if x['ut']: ex['UT'] = f2(x['vb'])
             h.append([int(x['y']), f2(x['vb']), star(x['y']), line(BL, x['y']), pos, ex])
         role = next((k for k in ('sp', 'mr', 'cl') if x[k]), None)
-        if role: p.append([int(x['y']), f2(x['vp']), star(x['y']), line(PL, x['y']), [], {role.upper(): f2(x['vp'])}])
+        if role: v = f2(x['vp' if role == 'sp' else 'vr']); p.append([int(x['y']), v, star(x['y']), line(PL, x['y']), [], {role.upper(): v}])
     nm = d.name.iloc[-1]
     if h and max(max(z[1], z[5]['DH']) for z in h) >= .5: players.append([nm, t, None, h])
     if p and max(z[1] for z in p) >= .3: players.append([nm, t, None, p])

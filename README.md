@@ -58,7 +58,13 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 ## How baseball ratings work
 
 - A season's value is wins above replacement for that team, per 162 games, adjusted for the pitching or hitting faced. Any hitter can be the DH, rated on his bat alone.
-- A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves, and a closer with 15 or more. All are rated on those seasons only.
+- A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves, and a closer had 15 or more, or the most on his team if nobody reached 15. All are rated on those seasons only.
+- Baseball runs from 1910. Before 1970, a reliever is someone with ten or more relief games who relieved in at least half of his games, and only the relief part of his value counts, at an estimated two innings an outing against eight a start.
+- Only the American and National Leagues are covered. The Negro Leagues (major leagues from 1920 to 1948) and the Federal League are missing, because the game scores behind the schedule ratings leave them out.
+
+## Respins
+
+A draft allows two respins for every five positions, rounded down: six in football, two in basketball and six in baseball. In a two-player draft each player has that many.
 
 ## Perfect records
 
