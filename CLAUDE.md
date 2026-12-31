@@ -28,6 +28,7 @@ C, 1B, 2B, 3B, SS, LF, CF, RF, DH, utility player, SP x3, middle reliever x2, cl
 
 - The app supplies the rosters. Users do not type in players.
 - Rate a player by the team and era they were drafted from, not by their whole career. Emmitt Smith from the Arizona Cardinals is a worse pick than Emmitt Smith from the 1990s Dallas Cowboys.
+- A star icon marks players who were All-Stars, major award winners or league leaders in at least half of their seasons with that team in that era.
 - Use real rosters from checkable sources. Never invent players, teams or years.
 
 ## Status

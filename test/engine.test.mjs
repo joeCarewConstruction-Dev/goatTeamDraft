@@ -7,6 +7,14 @@ const data = JSON.parse(readFileSync(new URL('../app/football.json', import.meta
 const pools = { 5: E.buildPool(data, 5), 10: E.buildPool(data, 10) };
 const find = (span, id, name) => pools[span].find(e => e.id === id).players.find(p => p.name === name);
 
+test('a star marks players honored in half or more of their seasons with the team in that era', () => {
+  const s = (span, id, name) => find(span, id, name).star;
+  assert.ok(s(10, 'DAL1990', 'Emmitt Smith')); assert.ok(s(10, 'SF1980', 'Jerry Rice')); assert.ok(s(10, 'NYG1980', 'Lawrence Taylor')); assert.ok(s(10, 'DET1990', 'Barry Sanders'));
+  assert.ok(!s(10, 'TB2020', 'Tom Brady'));      // one Pro Bowl in three seasons there
+  const two = data.players.filter(p => p[0] === 'Roy Williams' && p[1] === 'DAL'); assert.deepEqual(two.map(p => [p[2][0], !!p[4]]).sort(), [['SS', true], ['WR', false]]);      // two men, one name
+  const line = pools[10].find(e => e.id === 'DAL1990').units.OL; assert.ok(line.stars[line.men.indexOf('Larry Allen')]);
+});
+
 function draft(pool, choose) {
   const picks = {}, used = new Set();
   while (E.openTypes(picks).length) {

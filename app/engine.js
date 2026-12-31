@@ -51,6 +51,8 @@
   function buildPool(data, span) {
     const { meta } = data, pool = new Map(), hall = (t, name) => (meta.hof && meta.hof[t] && meta.hof[t][name]) || 0;
     const start = y => y - y % span;
+    // Starred: honored in half or more of his seasons with the team in this era (worked out by data/stars.py).
+    const starred = (e, eras) => !!eras && eras[span === 10 ? 0 : 1].includes(e.from);
     const at = (t, y) => {
       const s = start(y), id = t + s;
       if (!pool.has(id)) pool.set(id, { id, team: t, from: s, seasons: new Set(), players: [], units: {} });
@@ -59,7 +61,7 @@
     const units = new Map();
     for (const [t, y] of data.seasons || []) at(t, y).seasons.add(y);
     for (const u of data.units || []) { const e = at(u[0], u[1]); e.seasons.add(u[1]); units.set(e.id, [...(units.get(e.id) || []), u]); }
-    for (const [name, t, types, L] of data.players) {
+    for (const [name, t, types, L, eras] of data.players) {
       const by = new Map();
       for (const x of L) { const s = start(x[0]); by.set(s, [...(by.get(s) || []), x]); }
       for (const [s, xs] of by) {
@@ -67,7 +69,7 @@
         const add = (types, xs) => {
           const v = best3(xs.map(x => x[1])), lines = xs.map(x => x[3]);
           e.players.push({
-            id: `${e.id}|${name}|${types[0]}|${xs[0][0]}`, name, types, hof: hall(t, name), value: v, rating: rate(meta.curve[types[0]], v), years: xs.map(x => x[0]),
+            id: `${e.id}|${name}|${types[0]}|${xs[0][0]}`, name, types, hof: hall(t, name), star: starred(e, eras), value: v, rating: rate(meta.curve[types[0]], v), years: xs.map(x => x[0]),
             bowls: xs.filter(x => x[2]).length, line: lines.every(Boolean) ? lines.reduce((a, l) => a.map((n, i) => +(n + l[i]).toFixed(1))) : null,
           });
         };
@@ -86,7 +88,7 @@
         const men = new Map();
         for (const u of us) for (const [n, v, pb] of u[i + 1]) { const m = men.get(n) || { n, v: 0, pb: 0 }; m.v += v; m.pb += pb; men.set(n, m); }
         const top = [...men.values()].sort((a, b) => b.v - a.v).slice(0, type === 'OL' ? 5 : 4), v = best3(us.map(u => u[i]));
-        e.units[type] = { id: `${e.id}|${type}`, name: LABEL[type], types: [type], unit: true, men: top.map(m => m.n), busts: top.map(m => hall(e.team, m.n)), value: v, rating: rate(meta.curve[type], v), years: us.map(u => u[1]), bowls: top.reduce((a, m) => a + m.pb, 0) };
+        e.units[type] = { id: `${e.id}|${type}`, name: LABEL[type], types: [type], unit: true, men: top.map(m => m.n), busts: top.map(m => hall(e.team, m.n)), stars: top.map(m => starred(e, data.stars[`${e.team}|${m.n}`])), value: v, rating: rate(meta.curve[type], v), years: us.map(u => u[1]), bowls: top.reduce((a, m) => a + m.pb, 0) };
       }
       const seasons = [...e.seasons].sort(), count = {};
       for (const y of seasons) { const n = nameIn(meta.names[e.team], y); count[n] = (count[n] || 0) + 1; }

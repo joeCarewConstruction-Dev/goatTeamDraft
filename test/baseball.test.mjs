@@ -16,6 +16,10 @@ test('players are rated by the team, era and role they came from', () => {
   assert.ok(find('NYY1920', 'Babe Ruth', 'RF').rating === 99); assert.ok(find('BOS1910', 'Babe Ruth', 'SP')); assert.ok(find('MIN1910', 'Walter Johnson', 'SP').rating === 99); assert.ok(!find('MIN1910', 'Walter Johnson', 'CL'));
   assert.ok(find('TBD2010', 'Ben Zobrist', 'UT')); assert.ok(find('SEA1990', 'Edgar Martinez', 'DH').rating >= 90);
 });
+test('a star marks players honored in half or more of their seasons with the team in that era', () => {
+  for (const [id, n] of [['NYY1920', 'Babe Ruth'], ['DET1910', 'Ty Cobb'], ['MIN1910', 'Walter Johnson'], ['ATL1990', 'Greg Maddux'], ['NYY2000', 'Mariano Rivera'], ['PIT2020', 'Paul Skenes'], ['STL1980', 'Vince Coleman']]) assert.ok(find(id, n).star, n);
+  for (const [id, n] of [['ATL1990', 'Jeff Blauser'], ['NYY1920', 'Lou Gehrig']]) assert.ok(!find(id, n).star, n);
+});
 test('a win of value counts about the same from a starter, a reliever or a hitter', () => {
   const each = t => data.meta.points[t] / E.SLOTS.filter(s => s.type === t).length;
   for (const t of ['SP', 'MR', 'CL']) assert.ok(each(t) / each('CF') > .8 && each(t) / each('CF') < 1.4, t);

@@ -21,6 +21,7 @@ Build the roster files first (see below), then open http://localhost:8000. Run t
 | Older season lines, and team scores from 1970 to 1977 | [Jonathan94110/fantasy-decade-top-100-](https://github.com/Jonathan94110/fantasy-decade-top-100-), which states no license |
 | Pro Bowls (`data/pro_bowls.txt`) | [Wikipedia](https://en.wikipedia.org/wiki/Lists_of_Pro_Bowl_players), CC BY-SA 4.0 |
 | Hall of Fame (`data/hall_of_fame.txt`) | [Wikipedia](https://en.wikipedia.org/wiki/List_of_Pro_Football_Hall_of_Fame_inductees), CC BY-SA 4.0; main teams worked out from seasons and Pro Bowls |
+| AP award winners, and sack and interception leaders through 1998 (`data/nfl_honors.txt`) | Wikipedia ([MVP](https://en.wikipedia.org/wiki/AP_NFL_Most_Valuable_Player), [offense](https://en.wikipedia.org/wiki/AP_NFL_Offensive_Player_of_the_Year), [defense](https://en.wikipedia.org/wiki/AP_NFL_Defensive_Player_of_the_Year), [sacks](https://en.wikipedia.org/wiki/List_of_NFL_annual_sacks_leaders), [interceptions](https://en.wikipedia.org/wiki/List_of_NFL_annual_interceptions_leaders)), CC BY-SA 4.0 |
 | Baseball value, through 2024 | [Neil-Paine-1/MLB-WAR-data-historical](https://github.com/Neil-Paine-1/MLB-WAR-data-historical), MIT |
 | Baseball value and appearances for 2025 and 2026 | FanGraphs and others, by way of [keownb/R-Baseball-Experiments](https://github.com/keownb/R-Baseball-Experiments), MIT for the code |
 | Baseball stats and rosters through 2025 | [SABR Lahman Baseball Database](https://sabr.org/lahman-database/), CC BY-SA 3.0, from [cbwinslow/lahman-database-csv](https://github.com/cbwinslow/lahman-database-csv) |
@@ -38,7 +39,11 @@ python3 data/build_basketball.py
 python3 data/build_baseball.py
 ```
 
-For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`, and add the new Pro Bowl names.
+For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`, and add the new Pro Bowl names and the AP award winners.
+
+## Stars
+
+A star marks a player who was an All-Star (or Pro Bowler), won a major award or led the league in a main statistic in at least half of the seasons he played for that team in that era. Each data script lists what counts for its sport, and `data/stars.py` does the counting. Football and basketball leave out the season in progress. Where there was no All-Star Game, another yearly team stands in: Baseball Magazine's for 1910 to 1932 and 1945, All-MLB for 2020, and All-NBA for 1998-99.
 
 ## How football ratings work
 

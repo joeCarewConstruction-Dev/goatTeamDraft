@@ -7,6 +7,11 @@ const data = JSON.parse(readFileSync(new URL('../app/basketball.json', import.me
 const pools = { 5: E.buildPool(data, 5), 10: E.buildPool(data, 10) };
 const team = id => pools[10].find(e => e.id === id), find = (id, name, type) => team(id).players.find(p => p.name === name && (!type || p.types.includes(type)));
 
+test('a star marks players honored in half or more of their seasons with the team in that era', () => {
+  for (const [id, n] of [['CHI1990', 'Michael Jordan'], ['LAL1980', 'Magic Johnson'], ['CHI1990', 'Dennis Rodman'], ['GSW1960', 'Wilt Chamberlain'], ['UTA1980', 'Mark Eaton']]) assert.ok(find(id, n).star, n);
+  for (const [id, n] of [['CHI1990', 'Steve Kerr'], ['NYK1990', 'Allan Houston'], ['WAS1980', 'Manute Bol']]) assert.ok(!find(id, n).star, n);
+});
+
 function draft(pool, choose) {
   const picks = {}, used = new Set();
   while (E.openTypes(picks).length) {

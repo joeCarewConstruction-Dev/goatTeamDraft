@@ -7,6 +7,7 @@ import json, re, unicodedata
 from collections import defaultdict
 from pathlib import Path
 import numpy as np, pandas as pd
+from stars import stars
 
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / '.cache/mlb'
@@ -175,7 +176,7 @@ def curve(mask, col, k):
 fielders = curve(hit & W.main.notna(), 'vb', 8)
 curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vr', 2), 'CL': curve(W.cl, 'vr', 1)}
 
-players = []; f2 = lambda x: round(float(x), 2)
+players = []; drafted = []; f2 = lambda x: round(float(x), 2)
 for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
     lid = back.get(pid, pid); star = lambda y: int((lid, y) in key or (pid, y) in key); line = lambda D, y: D.get((lid, y, t)) or D.get((pid, y, t))
     h, p = [], []
@@ -190,8 +191,29 @@ for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
         role = next((k for k in ('sp', 'mr', 'cl') if x[k]), None)
         if role: v = f2(x['vp' if role == 'sp' else 'vr']); p.append([int(x['y']), v, star(x['y']), line(PL, x['y']), [], {role.upper(): v}])
     nm = d.name.iloc[-1]
-    if h and max(max(z[1], z[5]['DH']) for z in h) >= .5: players.append([nm, t, None, h])
-    if p and max(z[1] for z in p) >= .3: players.append([nm, t, None, p])
+    if h and max(max(z[1], z[5]['DH']) for z in h) >= .5: drafted.append((t, pid)); players.append([nm, t, None, h])
+    if p and max(z[1] for z in p) >= .3: drafted.append((t, pid)); players.append([nm, t, None, p])
+
+# ---------- stars: All-Stars, MVP and Cy Young winners, and league leaders ----------
+aw = pd.concat([lah('AwardsPlayers'), pd.read_csv(K / f'supp_AwardsPlayers_{LAST}.csv')])
+stand_in = (aw.awardID.eq('Baseball Magazine All-Star') & (aw.yearID.lt(1933) | aw.yearID.eq(1945))) | (aw.awardID.str.startswith('All-MLB Team') & aw.yearID.eq(2020))      # years with no All-Star Game
+aw = aw[aw.awardID.isin(['Most Valuable Player', 'Cy Young Award']) | stand_in]
+honored = set(key) | set(zip(aw.playerID, aw.yearID))
+AL = set(Tm[(Tm.yearID == 2025) & (Tm.lgID == 'AL')].t); per = games.groupby('y').median()
+def lead(d, cols, rate, up, enough):
+    for (y, _), x in d.groupby(['yearID', 'lgID']):
+        for c in cols: honored.update((p, y) for p in x.playerID[x[c] == x[c].max()])
+        q = rate(x).where(enough(x, per[y])); honored.update((p, y) for p in x.playerID[q == (q.max() if up else q.min())])
+def league(f):
+    d = lah(f); d = d[d.yearID.between(FIRST, 2025) & d.lgID.isin(['AL', 'NL'])].groupby(['playerID', 'yearID', 'lgID'], as_index=False).sum(numeric_only=True); n = W[W.y == LAST].drop_duplicates('pid')
+    e = pd.read_csv(ERA / f'fg_{"batting" if f == "Batting" else "pitching"}_{LAST}.csv').fillna(0); who = {short(a): (p, 'AL' if t in AL else 'NL') for a, p, t in zip(n.name, n.pid, n.t)}
+    e = e[[short(x) in who for x in e.Name]]; e['playerID'] = [who[short(x)][0] for x in e.Name]; e['lgID'] = [who[short(x)][1] for x in e.Name]; e['yearID'] = LAST
+    if f == 'Pitching': e['IPouts'] = [int(v) * 3 + round(v % 1 * 10) for v in e.IP]
+    return pd.concat([d, e[[c for c in d if c in e]]], ignore_index=True).fillna(0)
+lead(league('Batting'), ['H', 'HR', 'RBI', 'R', 'SB'], lambda x: x.H / x.AB.clip(lower=1), True, lambda x, n: x.AB + x.BB + x.HBP + x.SF + x.SH >= 3.1 * n)
+P = league('Pitching'); P['SV'] = P.SV.where(P.yearID >= 1969); lead(P, ['W', 'SO', 'SV'], lambda x: x.ER / x.IPouts.clip(lower=1), False, lambda x, n: x.IPouts >= 3 * n)
+STARS = stars([(r.t, r.pid, r.y) for r in W[(W.pa > 0) | (W.gp > 0)].itertuples()], honored | {(bb.get(p, p), y) for p, y in honored})
+for who, k in zip(players, drafted): who.append(STARS.get(k, 0))
 g26 = {t: (margin[(t, LAST)], int((S[(S.y == LAST) & (S.t == t)].pf > S[(S.y == LAST) & (S.t == t)].pa).sum())) for t in names}
 meta = dict(sport='Baseball', first=FIRST, last=LAST, through=str(g[g.season == LAST].date.max()), names=names,
             today={t: [round(float(m * .85), 2), w, int(games[(t, LAST)]) - w] for t, (m, w) in g26.items()}, curve=curves,

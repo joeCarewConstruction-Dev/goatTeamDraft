@@ -16,7 +16,7 @@ IDX = {'OL': 2, 'DL': 4}
 
 # value at each position, per team season
 have = defaultdict(lambda: defaultdict(list))
-for n, t, sl, L in o['players']:
+for n, t, sl, L, _ in o['players']:
     for y, v, pb, _ in L: have[(t, y)][sl[0]].append(v)
 X = {}
 for u in o['units']:
@@ -70,7 +70,7 @@ fit = lambda A, b: np.linalg.solve(A.T @ A + 200 * np.eye(A.shape[1]), A.T @ b)
 J, A, b = model(X, m); worth = pd.Series(fit(A, b), X.columns) * X.mean(); side = {s: worth[[q for q in NEED if (q in OFF) == (s in OFF)]].sum() for s in NEED}
 def tough(t, y, s): return 1 + SOS.get((t, y), (0, 0))[s not in OFF] / side[s]
 for s in NEED: X[s] *= [tough(t, y, s) for t, y in X.index]
-for n, t, sl, L in o['players']:
+for n, t, sl, L, _ in o['players']:
     for x in L: x[1] = round(x[1] * tough(t, x[0], sl[0]), 1)
 for u in o['units']:
     for s, i in IDX.items(): u[i] = round(u[i] * tough(u[0], u[1], s), 2)
@@ -87,7 +87,7 @@ base = X[X.index.get_level_values(1) >= o['last'] - 2].mean()
 # best three seasons; with fewer than three, the missing ones count at three quarters of the average
 def best3(vs): vs = sorted(vs)[-3:]; m = sum(vs) / len(vs); return m * (len(vs) + (3 - len(vs)) * .75) / 3
 raw = defaultdict(list); pairs = set()
-for n, t, sl, L in o['players']:
+for n, t, sl, L, _ in o['players']:
     w = defaultdict(list)
     for y, v, *_ in L: w[y // 10].append(v)
     for k, vs in w.items(): raw[sl[0]].append(best3(vs))
@@ -113,6 +113,6 @@ out = dict(sport='Football', first=o['first'], last=o['last'], through=o['throug
            points={s: round(float(c), 3) for s, c in zip(A.columns, coef)}, base={s: round(float(v), 2) for s, v in base.items()},
            fit=dict(seasons=len(J), r=round(float(r), 2), miss=round(float(err), 1)))
 row = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-(ROOT / 'app/football.json').write_text('{"meta":' + row(out) + ',\n"players":[\n' + ',\n'.join(map(row, o['players'])) + '\n],\n"units":[\n' + ',\n'.join(map(row, o['units'])) + '\n]}\n')
+(ROOT / 'app/football.json').write_text('{"meta":' + row(out) + ',\n"stars":' + row(o['stars']) + ',\n"players":[\n' + ',\n'.join(map(row, o['players'])) + '\n],\n"units":[\n' + ',\n'.join(map(row, o['units'])) + '\n]}\n')
 print(out['points'], out['base'], curve['WR'], curve['OL'], (ROOT / 'app/football.json').stat().st_size)
 x = pd.Series({k: sum(v) for k, v in SOS.items()}); print('schedule range', x.min().round(1), x.max().round(1), 'side', side['QB'].round(1), side['DL'].round(1))

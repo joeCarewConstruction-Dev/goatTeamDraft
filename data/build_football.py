@@ -6,6 +6,7 @@ import json, re, unicodedata
 from collections import defaultdict
 from pathlib import Path
 import numpy as np, pandas as pd
+from stars import stars
 
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / '.cache'
@@ -287,14 +288,14 @@ def line(s, g):
     if g == 'RB': return [a('rush_yds', 'rushing_yards'), a('rush_td', 'rushing_tds'), a('rec_yds', 'receiving_yards')]
     if g in ('WR', 'TE'): return [a('rec', 'receptions'), a('rec_yds', 'receiving_yards'), a('rec_td', 'receiving_tds')]
     return [a('def_tackles_solo'), round(float(s.get('def_sacks', 0)), 1), a('def_interceptions')]
-out = {'players': [], 'units': [], 'first': FIRST, 'last': LAST}
+drafted = []; out = {'players': [], 'units': [], 'first': FIRST, 'last': LAST}
 agg = defaultdict(list)
 for (p, y, t), x in V.items():
     if y >= FIRST and p in SLOT and (x['v'] >= 1 or x['pb']): agg[(p, t)].append((y, x))
 for (p, t), L in agg.items():
     L.sort(key=lambda z: z[0])
     if max(x['v'] for _, x in L) < (1.5 if grp[p] == 'TE' else 3): continue
-    out['players'].append([nm_of[p], t, SLOT[p], [[y, round(float(x['v']), 1), x['pb'], line(x['s'], grp[p])] for y, x in L]])
+    drafted.append((p, t)); out['players'].append([nm_of[p], t, SLOT[p], [[y, round(float(x['v']), 1), x['pb'], line(x['s'], grp[p])] for y, x in L]])
 last = lambda n: n
 for (t, y), r in sorted(unit.items()):
     rec = [t, y]
@@ -303,6 +304,33 @@ for (t, y), r in sorted(unit.items()):
         rec += [round(float(getattr(r, g)), 2), [[nm_of[p], round(float(v), 1), V[(p, y, t)]['pb']] for v, p in top]]
     out['units'].append(rec)
 out['names'] = {f: [[y, tname(f, y)] for y in range(FIRST, LAST + 1) if y == FIRST or tname(f, y) != tname(f, y - 1)] for f in NAMES}
+
+# ---------- stars: Pro Bowlers, AP award winners and league leaders, through last season ----------
+honored = {(p, y) for p, ys in PB.items() for y in ys} | {(p, y) for (p, y, t), x in V.items() if x['pb']}; lost = []
+at = defaultdict(set)
+for r in R.itertuples(): at[(r.nn, r.y)].add((r.pid, r.t))
+CITY = {'NY Giants': 'New York Giants', 'LA Rams': 'Los Angeles Rams'}
+def club(s, y): s = CITY.get(s, s); return next((fran_ for (nm, yy), fran_ in BYNAME.items() if yy == y and nm.startswith(s)), None)
+for ln in (ROOT / 'data/nfl_honors.txt').read_text().splitlines():
+    kind, y, nm, team = ln.split('|'); y = int(y); c = at[(norm(nm), y)] or at[(NICK.get(norm(nm)), y)]; f = club(team, y)
+    if len({p for p, _ in c}) > 1: c = {(p, t) for p, t in c if t == f}
+    if len({p for p, _ in c}) == 1: honored.add((next(iter(c))[0], y))
+    else: lost.append(ln)
+OFF = ('passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds')
+for y in range(FIRST, LAST):
+    if y < 1999: L = [(k[0], o['teams'], o) for k, v in LEG.items() if k[1] == y for o in v]
+    else: L = [(i, None, s) for (i, yy), s in ST.items() if yy == y]
+    for c in OFF + (() if y < 1999 else ('def_sacks', 'def_interceptions')):
+        top = max(o.get(c, 0) for _, _, o in L)
+        for i, ts, o in L:
+            if o.get(c, 0) < top: continue
+            ps = {pid_of_gid[i]} if ts is None and i in pid_of_gid else {p for p, t in at[(i, y)] if t in ts} if ts else set()
+            if len(ps) == 1: honored.add((next(iter(ps)), y))
+            else: lost.append(f'{c}|{y}|{i}')
+print('honors not matched', lost)
+STARS = stars([(r.t, r.pid, r.y) for r in R[R.y.between(FIRST, LAST - 1)].itertuples()], honored)
+for who, (p, t) in zip(out['players'], drafted): who.append(STARS.get((t, p), 0))
+out['stars'] = {f'{t}|{nm_of[p]}': v for (t, p), v in sorted(STARS.items()) if grp.get(p) in ('OL', 'DL')}      # for the men in each line
 
 # this season's opponents: average margin, shrunk toward even
 g = pd.read_csv(C / 'games.csv', low_memory=False); g = g[(g.season == LAST) & (g.game_type == 'REG') & g.home_score.notna()]

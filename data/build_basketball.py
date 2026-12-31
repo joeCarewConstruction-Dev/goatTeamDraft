@@ -7,6 +7,7 @@ pulled toward average on few minutes, times the share of the team's minutes he p
 import json, subprocess
 from pathlib import Path
 import numpy as np, pandas as pd
+from stars import stars
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / '.cache/nba/bref/Data'
@@ -90,11 +91,26 @@ def curve(vs, k):
     return [[round(float(a), 2), b] for a, b in [(min(0, v[-1]), 40), (q(1.5), 60), (q(.99), 67), (q(.6), 74), (q(.3), 82), (q(.1), 90), (q(.03), 95), (q(.004), 99)]]
 main = curve(A.groupby(['t', 'dec', 'player_id']).v.apply(lambda s: best3(s)), 5); six = curve(A[A.bench].groupby(['t', 'dec', 'player_id']).v.apply(lambda s: best3(s)), 1)
 
-players = []
+players = []; drafted = []
 for (pid, t), d in A.sort_values('y').groupby(['player_id', 't'], sort=False):
     if d.v.max() < .15: continue
     row = lambda r: [r.y, round(r.v, 2), int((r.y, pid) in star), [int(r.g), int(r.pts), int(r.trb), int(r.ast)], spots(r), int(r.bench)]
-    players.append([d.player.iloc[-1], t, None, [row(r) for r in d.itertuples()]])
+    drafted.append((t, pid)); players.append([d.player.iloc[-1], t, None, [row(r) for r in d.itertuples()]])
+
+# ---------- stars: All-Stars, most valuable and defensive players of the year, and league leaders ----------
+won = pd.read_csv(D / 'Player Award Shares.csv'); won = won[won.winner.astype(str).str.upper().eq('TRUE') & won.award.isin(['nba mvp', 'nba dpoy'])]
+honored = star | set(zip(won.season - 1, won.player_id))
+nba = pd.read_csv(D / 'End of Season Teams.csv'); nba = nba[(nba.season == 1999) & (nba.type == 'All-NBA')]; honored |= set(zip(nba.season - 1, nba.player_id))      # no All-Star Game that season
+tot = load('Player Totals'); tot = tot.sort_values('g').groupby(['y', 'player_id']).tail(1)      # a traded player's combined line has the most games
+for y, d in tot[tot.y < LAST].groupby('y'):
+    n = T.xs(y, level='y').n.max() / 82
+    for c, least in (('pts', 1400), ('trb', 800), ('ast', 400), ('stl', 125), ('blk', 100)):
+        if d[c].isna().all(): continue
+        # season totals decided it until 1968-69, then averages, for men with enough games or a big enough total
+        q = d[c] if y < 1969 else (d[c] / d.g).where((d.g >= .7 * 82 * n) | (d[c] >= least * n))
+        honored |= {(y, p) for p in d.player_id[q == q.max()]}
+STARS = stars([(r.t, r.player_id, r.y) for r in A[A.y < LAST].itertuples()], {(p, y) for y, p in honored})
+for who, k in zip(players, drafted): who.append(STARS.get(k, 0))
 names = {}
 for t, d in T.reset_index().sort_values('y').groupby('t'):
     n = []
