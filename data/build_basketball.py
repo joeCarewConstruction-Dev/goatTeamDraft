@@ -51,11 +51,18 @@ A['bench'] = np.where(A.y >= 1981, A.gs.fillna(0) < A.g / 2, A['rank'] > 5) & re
 A.loc[(A.player_id == 'havlijo01') & (A.y < 1969), 'bench'] = True
 A.loc[A.player_id.isin(['cousybo01', 'sharmbi01']), 'bench'] = False
 
+# Where a man can be drafted: his position that season, any other he played for 15% of his minutes or more (tracked from
+# 1996-97), and crossovers. The guard spots are interchangeable. Players listed as forward-center can take either big spot,
+# and players listed as guard-forward can take either wing.
+both = pd.read_csv(D / 'Player Career Info.csv').set_index('player_id').pos.fillna('')
 def spots(r):
     p = [r.pos]; q = (r.y, r.player_id, r.team)
     if q in pbp.index:
-        s = pbp.loc[q].values; p += [POS[i] for i in np.argsort(-s) if s[i] >= 25 and POS[i] != r.pos]
-    return p
+        s = pbp.loc[q].values; p += [POS[i] for i in np.argsort(-s) if s[i] >= 15]
+    c = set(both.get(r.player_id, '').split('-'))
+    for pair, ok in ((('PG', 'SG'), True), (('PF', 'C'), {'F', 'C'} <= c), (('SG', 'SF'), {'G', 'F'} <= c)):
+        if ok and r.pos in pair: p += pair
+    return list(dict.fromkeys(p))
 
 # ---------- how value turns into winning margin ----------
 def lineup(d):

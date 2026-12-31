@@ -46,3 +46,9 @@ test('drafts always finish, 82 games are played, and better picks win more', () 
   for (const s of [5, 10]) { assert.ok(avg[s + 'best'] > avg[s + 'any'] + 5); assert.ok(avg[s + 'any'] > avg[s + 'worst'] + 5); }
 });
 test('strength of schedule is there for every season', () => assert.equal(new Set(Object.values(data.meta.schedule).flat().map(x => x[0])).size, 67));
+test('positions cross over', () => {
+  for (const [id, name, a, b] of [['SAS2000', 'Tim Duncan', 'PF', 'C'], ['MIN2000', 'Kevin Garnett', 'PF', 'C'], ['LAL1980', 'Magic Johnson', 'PG', 'SG'], ['CHI1990', 'Michael Jordan', 'SG', 'PG']]) {
+    const t = find(id, name).types; assert.ok(t.includes(a) && t.includes(b), name + ' ' + t);
+  }
+  assert.deepEqual(find('LAL2000', "Shaquille O'Neal").types, ['C']);
+});

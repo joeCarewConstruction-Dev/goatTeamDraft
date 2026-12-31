@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the public source files into .cache/. About 400 MB with the season lines.
+# Download the public source files into .cache/. About 1.3 GB in all.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .cache; cd .cache
 LAST=2026
@@ -21,4 +21,8 @@ for r in NFL-Jim-Trivia-Data nfl-jim-trivia-final; do
   [ -d "$r" ] || git clone -q --depth 1 "https://github.com/ZaBrisket/$r"
 done
 [ -d nba/bref ] || git clone -q --depth 1 https://github.com/sumitrodatta/bball-reference-datasets nba/bref      # basketball
+for r in Neil-Paine-1/MLB-WAR-data-historical:neil cbwinslow/lahman-database-csv:lahman keownb/R-Baseball-Experiments:R-Baseball-Experiments \
+  SebastianAbarca/baseball-analytics:baseball-analytics JarvisLee511/mlb-playoff-predictor-2026:mlb-playoff-predictor-2026; do      # baseball
+  [ -d "mlb/${r#*:}" ] || git clone -q --depth 1 "https://github.com/${r%%:*}" "mlb/${r#*:}"
+done
 cd ..; python3 data/skill_lines.py

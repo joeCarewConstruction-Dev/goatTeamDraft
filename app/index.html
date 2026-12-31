@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>GOAT team draft</title>
-<meta name="claude:search" content="A football and basketball draft game. You pick a sport and a five or ten year interval, the page spins a random NFL or NBA team and era, and you take one player (or a whole football line) from that roster until every position is filled. It then projects the team's record in today's league. Green field or hardwood court with jersey lettering; an all-time team builder or roster spinner.">
+<meta name="claude:search" content="A football, basketball and baseball draft game. You pick a sport and a five or ten year interval, the page spins a random NFL, NBA or MLB team and era, and you take one player (or a whole football line) from that roster until every position is filled. It then projects the team's record in today's league. Green field, hardwood court or ballpark with jersey lettering; an all-time team builder or roster spinner.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -31,10 +31,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:au
 body.basketball{--deep:#23150d;--dim:#dcc8b4;--flag:#ff9d42}
 .basketball #field{background:var(--deep);padding:0;gap:0;align-content:stretch;grid-template-rows:1fr auto}.basketball #field:before,.basketball #field:after{display:none}
 .floor{grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 8px;align-content:space-around;padding:20px 16px;border:3px solid rgba(255,255,255,.85);background:repeating-linear-gradient(90deg,#c08a50 0 38px,#b98249 38px 76px);overflow:hidden}
-.side{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px 16px}.side>span{font:700 19px/1 'Barlow Condensed',sans-serif}.basketball .side .slot{grid-column:auto}
+.side{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:12px 16px}.side>span{font:700 19px/1 'Barlow Condensed',sans-serif}.side .slot{grid-column:auto!important}.lane{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .basketball .slot{position:relative;z-index:1}.basketball .slot:not(.on){background:rgba(35,21,13,.82)}
 .basketball .slot.wide{grid-column:2/6}.basketball .slot.half{grid-column:span 3}
 .court{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:3}.court *{vector-effect:non-scaling-stroke}
+/* baseball: navy, grass and dirt */
+body.baseball{--deep:#0d2036;--dim:#bdccdd;--flag:#ff8d6e}
+.baseball #field{background:var(--deep);padding:0 0 8px;gap:0;align-content:stretch;grid-template-rows:1fr repeat(3,auto)}.baseball #field:before,.baseball #field:after{display:none}
+.baseball .floor{border:0;background:#2c6a3e;padding:18px 12px}.baseball .slot{position:relative;z-index:1}.baseball .floor .slot:not(.on){background:rgba(13,32,54,.8)}
+.baseball .side{grid-template-columns:62px minmax(0,1fr);gap:10px;padding:5px 12px}.baseball .slot{padding:6px 5px;min-height:58px}.baseball .slot b{font-size:17px}
+.c24{grid-column:2/4!important}.c46{grid-column:4/6!important}
+.court .dirt{fill:#b67a4c;stroke:none}.court .grass{fill:#2c6a3e;stroke:none}
 /* Hall of Fame bust */
 .bust{width:18px;height:21px;fill:#a8761c;vertical-align:-4px;margin-left:5px}.slot .bust{fill:currentColor;width:14px;height:17px;vertical-align:-2px}.hof{box-shadow:inset 0 0 0 2px #c9952f}
 /* start */
@@ -66,11 +73,11 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bot
 .pr small{display:block;color:var(--dim);font-size:14px}.track{position:relative;height:18px;background:rgba(244,241,230,.12)}.track i{position:absolute;top:0;bottom:0;background:var(--flag)}.track i.neg{background:#ff8d6b}.track:after{content:"";position:absolute;left:30%;top:-4px;bottom:-4px;width:2px;background:var(--line)}
 .pr em{font-style:normal;font-weight:600;text-align:right}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 18px;font-size:15px}
-.gm{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid rgba(244,241,230,.18)}.gm b{color:var(--flag)}.series .gm{grid-template-columns:34px minmax(0,1fr) auto}.gm.l b{color:#ff8d6b}
+.gm{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid rgba(244,241,230,.18)}.gm b{color:var(--flag)}.series .gm{grid-template-columns:38px minmax(0,1fr) auto}.gm.l b{color:#ff8d6b}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(--dim)}summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}details p{max-width:72ch;margin-bottom:10px}details a{color:var(--ink)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px;gap:0 28px;padding:0 16px}#play{padding:0 0 32px}#field{position:sticky;top:0;height:min(100vh,760px);align-self:start;order:2;padding:22px 18px}.basketball #field{height:min(calc(100vh - 76px),760px)}}
-@media(max-width:899px){body.drafting #field,body.starting #field{order:2}body.drafting #field{order:-1;gap:5px;padding:9px 11px}body.drafting.basketball #field{padding:0;gap:0}body.drafting .floor{gap:6px;padding:10px}body.drafting .side{padding:7px 11px}body.drafting .slot{min-height:42px;padding:3px 5px;font-size:13px}body.drafting .slot .long,body.drafting .slot i{display:none}body.drafting .slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.drafting .slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wheel{margin:0 -16px;border-radius:0}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 440px;gap:0 28px;padding:0 16px}#play{padding:0 0 32px}#field{position:sticky;top:0;height:min(100vh,760px);align-self:start;order:2;padding:22px 18px}.basketball #field,.baseball #field{height:min(calc(100vh - 76px),760px)}}
+@media(max-width:899px){body.drafting #field,body.starting #field{order:2}body.drafting #field{order:-1;gap:5px;padding:9px 11px}body.drafting.basketball #field,body.drafting.baseball #field{padding:0;gap:0}body.drafting .floor{gap:6px;padding:10px}body.drafting .side{padding:7px 11px}body.drafting.baseball .side{padding:3px 11px}body.drafting.baseball .slot{min-height:42px;padding:3px 4px}body.drafting.baseball .slot b{font-size:15px}body.drafting .slot{min-height:42px;padding:3px 5px;font-size:13px}body.drafting .slot .long,body.drafting .slot i{display:none}body.drafting .slot b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.drafting .slot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wheel{margin:0 -16px;border-radius:0}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(1.12)}}}
 </style>
 </head>
@@ -84,7 +91,7 @@ details{padding:18px 16px;max-width:1240px;margin:auto;font-size:15px;color:var(
     <fieldset><legend>Sport</legend><div class="opts">
       <label><input type="radio" name="sport" id="sport-football" value="football" checked><span>Football<small>NFL, 1970 to 2026</small></span></label>
       <label><input type="radio" name="sport" id="sport-basketball" value="basketball"><span>Basketball<small>NBA, 1960 to 2026</small></span></label>
-      <label><input type="radio" name="sport" id="sport-baseball" disabled><span>Baseball<small>Not built yet</small></span></label>
+      <label><input type="radio" name="sport" id="sport-baseball" value="baseball"><span>Baseball<small>MLB, 1970 to 2026</small></span></label>
     </div></fieldset>
     <fieldset><legend>Roster interval</legend><div class="opts">
       <label><input type="radio" name="span" id="span-10" value="10" checked><span>10 years<small>Such as the 1970s</small></span></label>
@@ -110,11 +117,15 @@ const $ = id => document.getElementById(id); let E = window.Engine.football;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const COL = { ARI:['#97233f','#000000'], ATL:['#a71930','#000000'], BAL:['#241773','#9e7c0c'], BUF:['#00338d','#c60c30'], CAR:['#0085ca','#101820'], CHI:['#0b162a','#c83803'], CIN:['#fb4f14','#000000'], CLE:['#311d00','#ff3c00'], DAL:['#003594','#a5acaf'], DEN:['#fb4f14','#002244'], DET:['#0076b6','#b0b7bc'], GB:['#203731','#ffb612'], HOU:['#03202f','#a71930'], IND:['#002c5f','#a2aaad'], JAX:['#006778','#d7a22a'], KC:['#e31837','#ffb81c'], LAC:['#0080c6','#ffc20e'], LAR:['#003594','#ffa300'], LV:['#101010','#a5acaf'], MIA:['#008e97','#fc4c02'], MIN:['#4f2683','#ffc62f'], NE:['#002244','#c60c30'], NO:['#d3bc8d','#101820'], NYG:['#0b2265','#a71930'], NYJ:['#125740','#ffffff'], PHI:['#004c54','#a5acaf'], PIT:['#101820','#ffb612'], SEA:['#002244','#69be28'], SF:['#aa0000','#b3995d'], TB:['#d50a0a','#ff7900'], TEN:['#4b92db','#c8102e'], WAS:['#5a1414','#ffb612'] };
 const NBA = { ATL:['#c8102e','#fdb927'], BOS:['#007a33','#ba9653'], BRK:['#111111','#ffffff'], CHI:['#ce1141','#000000'], CHO:['#1d1160','#00788c'], CLE:['#860038','#fdbb30'], DAL:['#00538c','#b8c4ca'], DEN:['#0e2240','#fec524'], DET:['#1d42ba','#c8102e'], GSW:['#1d428a','#ffc72c'], HOU:['#ce1141','#c4ced4'], IND:['#002d62','#fdbb30'], LAC:['#1d428a','#c8102e'], LAL:['#552583','#fdb927'], MEM:['#12173f','#5d76a9'], MIA:['#98002e','#f9a01b'], MIL:['#00471b','#eee1c6'], MIN:['#0c2340','#78be20'], NOP:['#0c2340','#c8102e'], NYK:['#006bb6','#f58426'], OKC:['#007ac1','#ef3b24'], ORL:['#0077c0','#c4ced4'], PHI:['#006bb6','#ed174c'], PHO:['#1d1160','#e56020'], POR:['#e03a3e','#000000'], SAC:['#5a2d81','#63727a'], SAS:['#000000','#c4ced4'], TOR:['#ce1141','#a1a1a4'], UTA:['#002b5c','#f9a01b'], WAS:['#002b5c','#e31837'] };
+const MLB = { ANA:['#ba0021','#003263'], ARI:['#a71930','#e3d4ad'], ATH:['#003831','#efb21e'], ATL:['#13274f','#ce1141'], BAL:['#df4601','#000000'], BOS:['#bd3039','#0c2340'], CHC:['#0e3386','#cc3433'], CHW:['#27251f','#c4ced4'], CIN:['#c6011f','#000000'], CLE:['#00385d','#e50022'], COL:['#333366','#c4ced4'], DET:['#0c2340','#fa4616'], FLA:['#00778b','#ef3340'], HOU:['#002d62','#eb6e1f'], KCR:['#004687','#bd9b60'], LAD:['#005a9c','#ef3e42'], MIL:['#12284b','#ffc52f'], MIN:['#002b5c','#d31145'], NYM:['#002d72','#ff5910'], NYY:['#0c2340','#c4ced3'], PHI:['#e81828','#002d72'], PIT:['#27251f','#fdb827'], SDP:['#2f241d','#ffc425'], SEA:['#0c2c56','#005c5c'], SFG:['#27251f','#fd5a1e'], STL:['#c41e3a','#0c2340'], TBD:['#092c5c','#8fbce6'], TEX:['#003278','#c0111f'], TOR:['#134a8e','#e8291c'], WSN:['#ab0003','#14225a'] };
 const SPORT = {
-  football: { file: 'football.json', league: 'NFL', colors: COL, layout: ['DB1','SS','DB2','OLB1','ILB','OLB2','DL','-','OL','WR1','TE','WR2','RB1','QB','RB2'], wide: ['OL', 'DL'], half: [], star: 'Pro Bowl', best: '',
-    pitch: 'Each spin lands on one NFL team in one era. Take one player, or a whole line, and fill all 14 positions. A team you have drafted from can come up again, at lower odds, but you can only draft a man once.', season: y => y },
-  basketball: { file: 'basketball.json', league: 'NBA', colors: NBA, layout: ['PG','SG','SF','PF','C','6TH'], wide: ['PG'], half: ['SG', 'SF', 'PF', 'C'], star: 'All-Star season', best: 'basketball-',
+  football: { file: 'football.json', league: 'NFL', colors: COL, unit: 'points', sides: [], layout: ['DB1','SS','DB2','OLB1','ILB','OLB2','DL','-','TE','OL','TE2','WR1','QB','WR2','RB1','RB2'], wide: ['DL'], half: [], star: 'Pro Bowl', best: '',
+    pitch: 'Each spin lands on one NFL team in one era. Take one player, or a whole line, and fill all 15 positions. A team you have drafted from can come up again, at lower odds, but you can only draft a man once.', season: y => y },
+  basketball: { file: 'basketball.json', league: 'NBA', colors: NBA, unit: 'points', sides: [['Bench', ['6TH']]], real: 'The most any real NBA team has won is 73.', layout: ['PG','SG','SF','PF','C'], wide: ['PG'], half: ['SG', 'SF', 'PF', 'C'], star: 'All-Star season', best: 'basketball-',
     pitch: 'Each spin lands on one NBA team in one era. Take one player and fill all six spots: five starters and a sixth man, who has to have come off the bench for that team. Once you draft from a team, it is out in every era.', season: y => `${y}–${String(y + 1).slice(2)}` },
+  baseball: { file: 'baseball.json', league: 'MLB', colors: MLB, unit: 'runs', sides: [['Rotation', ['SP1', 'SP2', 'SP3']], ['Bullpen', ['MR1', 'MR2']], ['Bench', ['DH', 'UT']]], real: 'The most any real MLB team has won is 116.',
+    layout: ['LF', 'CF', 'RF', 'SS', '2B', '3B', 'C', '1B'], wide: [], half: [], star: 'All-Star season', best: 'baseball-',
+    pitch: 'Each spin lands on one MLB team in one era. Take one player and fill all 15 spots: eight fielders, a DH, a utility player, three starters and two middle relievers. A team you have drafted from can come up again, at lower odds, but you can only draft a man once.', season: y => y },
 };
 const S = () => SPORT[E.sport];
 const DARKTEXT = new Set(['NO', 'CIN', 'DEN', 'TEN', 'CAR']);
@@ -128,6 +139,7 @@ const at = id => pool.find(e => e.id === id);
 const everyone = e => [...Object.values(e.units), ...e.players], total = () => E.SLOTS.length;
 const picks = () => Object.fromEntries(g.picks.map(([slot, spin, man]) => [slot, { ...everyone(at(spin)).find(p => p.id === man), from: at(spin) }]));
 const save = () => write(KEY, g);
+const nick = name => name.split(' ').slice(/ (Red|White) Sox$| Blue Jays$| Devil Rays$/.test(name) ? -2 : -1).join(' ');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const n0 = x => x.toLocaleString('en-US');
 const bust = p => `<svg class="bust" viewBox="0 0 24 28" role="img" aria-label="${fame(p.hof)}"><title>${fame(p.hof)}</title><path d="M12 1c-3.6 0-5.8 2.6-5.8 6 0 2.700 1.200 5 2.900 6.300v2.200C5.600 16.200 3 17.700 2.300 21h19.400c-.7-3.300-3.300-4.800-6.800-5.500v-2.200c1.700-1.300 2.900-3.600 2.900-6.300 0-3.400-2.200-6-5.800-6zM7 22.500h10V25H7zM4.500 25.500h15V28h-15z"/></svg>`;
@@ -135,24 +147,26 @@ const fame = y => y > data.meta.last ? `Future Hall of Famer, first eligible for
 function stat(p) {
   const out = [plural(p.years.length, 'season')], l = p.line, t = p.types[0];
   if (p.bowls) out.push(plural(p.bowls, S().star) + (p.unit ? ' among them' : ''));
-  if (l && E.sport === 'basketball') out.push(`${[[1, 'pts'], [2, 'reb'], [3, 'ast']].map(([i, w]) => `${(l[i] / l[0]).toFixed(1)} ${w}`).join(', ')} a game`);
+  if (l && E.sport === 'baseball') out.push(l.length === 5 ? `${(l[1] / Math.max(1, l[0])).toFixed(3).replace(/^0/, '')}, ${n0(l[2])} HR, ${n0(l[3])} RBI, ${n0(l[4])} SB`
+    : `${l[0]}-${l[1]}, ${(l[4] * 27 / Math.max(1, l[3])).toFixed(2)} ERA, ${n0(l[5])} strikeouts${l[2] ? `, ${plural(l[2], 'save')}` : ''}`);
+  else if (l && E.sport === 'basketball') out.push(`${[[1, 'pts'], [2, 'reb'], [3, 'ast']].map(([i, w]) => `${(l[i] / l[0]).toFixed(1)} ${w}`).join(', ')} a game`);
   else if (l && l.some(Boolean)) out.push(
     t === 'QB' ? `${n0(l[0])} yds, ${l[1]} TD, ${l[2]} INT` : t === 'RB' ? `${n0(l[0])} rush yds, ${l[1]} TD, ${n0(l[2])} rec yds` :
     t === 'WR' || t === 'TE' ? `${l[0]} catches, ${n0(l[1])} yds, ${l[2]} TD` : `${l[0]} solo tackles, ${l[1]} sacks, ${l[2]} INT`);
   return out.join(' · ');
 }
+const DIAMOND = '<svg class="court" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="dirt" d="M50 104L8 66Q50 8 92 66Z"/><path class="grass" d="M50 88L27 66L50 44L73 66Z"/><path d="M50 98L0 52M50 98L100 52"/></svg>';
 const COURT = '<svg class="court" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M35 0a15 9 0 0 0 30 0M6 100V62a44 40 0 0 1 88 0v38M33 100V62h34v38M33 62a17 12 0 0 1 34 0M43 94h14"/></svg>';
 function field() {
   const p = g ? picks() : {};
-  const court = E.sport === 'basketball' ? COURT : '';
-  const spots = S().layout.map(id => {
+  const art = { basketball: COURT, baseball: DIAMOND }[E.sport], cell = id => {
     if (id === '-') return '<div class="los"></div>';
-    const t = E.SLOTS.find(s => s.id === id).type, m = p[id], w = S().wide.includes(id) ? ' wide' : S().half.includes(id) ? ' half' : '';
+    const t = E.SLOTS.find(s => s.id === id).type, m = p[id], w = S().wide.includes(id) ? ' wide' : S().half.includes(id) ? ' half' : { SS: ' c24', '2B': ' c46', RB1: ' c24', RB2: ' c46' }[id] || '';
     if (!m) return `<div class="slot${w}"><b>${t}</b><span class="long">${E.LABEL[t]}</span></div>`;
-    const who = m.unit ? `${m.from.name.split(' ').pop()} ${t}` : m.name;
-    return `<div class="slot on${w}${id === fresh ? ' pop' : ''}" style="${paint(m.from.team)}" title="${esc(m.name)}, ${esc(m.from.name)} ${m.from.era}"><b>${esc(who)}${m.hof ? bust(m) : ''}</b><span><i>${m.unit ? '' : t + ' · '}${esc(m.from.name.split(' ').pop())} </i>${m.from.era}</span></div>`;
-  });
-  $('field').innerHTML = court ? `<div class="floor">${court}${spots.slice(0, 5).join('')}</div><div class="side"><span>Bench</span>${spots[5]}</div>` : spots.join('');
+    const who = m.unit ? `${nick(m.from.name)} ${t}` : m.name;
+    return `<div class="slot on${w}${id === fresh ? ' pop' : ''}" style="${paint(m.from.team)}" title="${esc(m.name)}, ${esc(m.from.name)} ${m.from.era}"><b>${esc(who)}${m.hof ? bust(m) : ''}</b><span><i>${m.unit ? '' : t + ' · '}${esc(nick(m.from.name))} </i>${m.from.era}</span></div>`;
+  }, main = S().layout.map(cell).join('');
+  $('field').innerHTML = (art ? `<div class="floor">${art}${main}</div>` : main) + S().sides.map(([label, ids]) => `<div class="side"><span>${label}</span><div class="lane">${ids.map(cell).join('')}</div></div>`).join('');
   fresh = '';
 }
 function show(v) {
@@ -179,8 +193,8 @@ function men() {
 }
 function face(e) {
   $('wheel').style.cssText = paint(e.team); $('team').textContent = e.name; $('era').textContent = e.era;
-  const k = Math.abs(e.schedule).toFixed(1), part = e.last - e.first + 1 < (g.span === 10 ? 10 : 5) ? (e.first === e.last ? `Season ${S().season(e.first)}. ` : `Seasons ${S().season(e.first)} to ${S().season(e.last)}. `) : '';
-  $('sub').textContent = part + (k === '0.0' ? 'Average schedule' : `Schedule ${k} points a game ${e.schedule > 0 ? 'tougher' : 'easier'} than average`);
+  const k = Math.abs(e.schedule).toFixed(E.sport === 'baseball' ? 2 : 1), part = e.last - e.first + 1 < (g.span === 10 ? 10 : 5) ? (e.first === e.last ? `Season ${S().season(e.first)}. ` : `Seasons ${S().season(e.first)} to ${S().season(e.last)}. `) : '';
+  $('sub').textContent = part + (+k === 0 ? 'Average schedule' : `Schedule ${k} ${S().unit} a game ${e.schedule > 0 ? 'tougher' : 'easier'} than average`);
 }
 function land() {
   clearInterval(timer); timer = 0; const e = at(g.spin); face(e); $('list').hidden = false; men(); respins(); $('say').textContent = `${e.name}, ${e.era}`;
@@ -210,19 +224,19 @@ function series(games) {
   for (const m of games) { const x = by.get(m.team) || { team: m.team, w: 0, l: 0, p: 0, at: '' }; x[m.win ? 'w' : 'l']++; x.p += m.p; by.set(m.team, x); }
   return [...by.values()].map(x => ({ ...x, tag: `${x.w}-${x.l}`, lost: x.l > x.w, p: x.p / (x.w + x.l) })).sort((a, b) => a.p - b.p);
 }
-const sign = x => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1);
+const sign = (x, d) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d);
 function finish(isNew) {
-  const r = E.project(data.meta, picks()), top = [...r.parts].sort((a, b) => b.points - a.points), who = x => x.pick.unit ? `the ${x.pick.from.era} ${x.pick.from.name.split(' ').pop()} ${x.pick.name.toLowerCase()}` : x.pick.name;
+  const r = E.project(data.meta, picks()), top = [...r.parts].sort((a, b) => b.points - a.points), who = x => x.pick.unit ? `the ${x.pick.from.era} ${nick(x.pick.from.name)} ${x.pick.name.toLowerCase()}` : x.pick.name;
   if (isNew) { const b = read(KEY + '-best') || {}, k = S().best + g.span; if (!b[k] || r.wins > b[k]) { b[k] = r.wins; write(KEY + '-best', b); } }
-  const max = Math.max(...r.parts.map(x => Math.abs(x.points)), 2), nick = t => E.nameIn(data.meta.names[t], data.meta.last).split(' ').pop();
-  const low = top[top.length - 1], pct = r.perfect * 100, L = S().league, hoops = E.sport === 'basketball';
-  const extra = hoops ? (r.wins > 73 ? 'That would break the real NBA record of 73 wins.' : r.wins === 73 ? 'That would match the real NBA record.' : 'The real NBA record is 73 wins.') : pct >= 1 ? `Its chance of going 17-0 is ${Math.round(pct)}%.` : 'Its chance of going 17-0 is under 1%.';
-  const rows = hoops ? series(r.games) : r.games.map(m => ({ team: m.team, tag: m.win ? 'W' : 'L', lost: !m.win, at: m.home ? 'vs ' : 'at ', p: m.p }));
+  const max = Math.max(...r.parts.map(x => Math.abs(x.points)), E.sport === 'baseball' ? .1 : 2), club = t => nick(E.nameIn(data.meta.names[t], data.meta.last));
+  const low = top[top.length - 1], pct = r.perfect * 100, L = S().league, long = E.GAMES > 17, tidy = x => sign(x, E.sport === 'baseball' ? 2 : 1);
+  const extra = !r.losses ? 'A perfect season.' : long ? `A perfect season is ${E.GAMES}-0. ${S().real}` : pct >= 1 ? `Its chance of going 17-0 is ${Math.round(pct)}%.` : 'Its chance of going 17-0 is under 1%.';
+  const rows = long ? series(r.games) : r.games.map(m => ({ team: m.team, tag: m.win ? 'W' : 'L', lost: !m.win, at: m.home ? 'vs ' : 'at ', p: m.p }));
   $('end').innerHTML = `<div><p>Projected record in today's ${L}</p><div class="rec num">${r.wins}-${r.losses}</div></div>
-  <p class="lede">This team would ${r.margin >= 0 ? 'beat' : 'lose to'} an average ${L} team by about ${Math.abs(r.margin).toFixed(1)} points. ${esc(who(top[0])[0].toUpperCase() + who(top[0]).slice(1))} helps most${low.points < 0 ? `, and ${esc(who(low))} costs the most` : ''}. ${extra}</p>
+  <p class="lede">This team would ${r.margin >= 0 ? 'beat' : 'lose to'} an average ${L} team by about ${Math.abs(r.margin).toFixed(1)} ${S().unit}. ${esc(who(top[0])[0].toUpperCase() + who(top[0]).slice(1))} helps most${low.points < 0 ? `, and ${esc(who(low))} costs the most` : ''}. ${extra}</p>
   <div class="acts"><button id="redo">Draft another team</button><button class="quiet" id="copy">Copy result</button></div>
-  <div><h2>What each pick is worth</h2><div class="bars">${r.parts.map(x => { const w = Math.min(1, Math.abs(x.points) / max) * (x.points < 0 ? 30 : 70); return `<div class="pr"><div>${x.slot.type} ${esc(x.pick.unit ? x.pick.from.name.split(' ').pop() + ' line' : x.pick.name)}<small>${esc(x.pick.from.name.split(' ').pop())} ${x.pick.from.era}, rated ${x.pick.rating}</small></div><div class="track"><i class="${x.points < 0 ? 'neg' : ''}" style="width:${w}%;left:${x.points < 0 ? 30 - w : 30}%"></i></div><em>${sign(x.points)}</em></div>`; }).join('')}</div><p style="margin-top:12px;color:var(--dim);font-size:15px">Points a game compared with an average starter${hoops ? ' (or sixth man)' : ''} today.</p></div>
-  <div><h2>${hoops ? 'The 82 games, by opponent' : 'The 17 games'}</h2><div class="games${hoops ? ' series' : ''}">${rows.map(m => `<div class="gm${m.lost ? ' l' : ''}"><b>${m.tag}</b><span>${m.at}${esc(nick(m.team))}</span><span>${Math.min(99, Math.max(1, Math.round(m.p * 100)))}% to win</span></div>`).join('')}</div>${r.losses ? `<p style="margin-top:12px;color:var(--dim);font-size:15px">The odds add up to about ${r.losses} ${r.losses === 1 ? 'loss' : 'losses'}, ${hoops ? 'shared out by how tough each opponent is' : `so the toughest ${r.losses === 1 ? 'game is' : r.losses + ' games are'} marked as ${r.losses === 1 ? 'a loss' : 'losses'}`}.</p>` : ''}</div>`;
+  <div><h2>What each pick is worth</h2><div class="bars">${r.parts.map(x => { const w = Math.min(1, Math.abs(x.points) / max) * (x.points < 0 ? 30 : 70); return `<div class="pr"><div>${x.slot.type} ${esc(x.pick.unit ? nick(x.pick.from.name) + ' line' : x.pick.name)}<small>${esc(nick(x.pick.from.name))} ${x.pick.from.era}, rated ${x.pick.rating}</small></div><div class="track"><i class="${x.points < 0 ? 'neg' : ''}" style="width:${w}%;left:${x.points < 0 ? 30 - w : 30}%"></i></div><em>${tidy(x.points)}</em></div>`; }).join('')}</div><p style="margin-top:12px;color:var(--dim);font-size:15px">${S().unit[0].toUpperCase() + S().unit.slice(1)} a game compared with an average starter${E.sport === 'basketball' ? ' (or sixth man)' : ''} today.</p></div>
+  <div><h2>${long ? `The ${E.GAMES} games, by opponent` : 'The 17 games'}</h2><div class="games${long ? ' series' : ''}">${rows.map(m => `<div class="gm${m.lost ? ' l' : ''}"><b>${m.tag}</b><span>${m.at}${esc(club(m.team))}</span><span>${Math.min(99, Math.max(1, Math.round(m.p * 100)))}% to win</span></div>`).join('')}</div>${r.losses ? `<p style="margin-top:12px;color:var(--dim);font-size:15px">The odds add up to about ${r.losses} ${r.losses === 1 ? 'loss' : 'losses'}, ${long ? 'shared out by how tough each opponent is' : `so the toughest ${r.losses === 1 ? 'game is' : r.losses + ' games are'} marked as ${r.losses === 1 ? 'a loss' : 'losses'}`}.</p>` : ''}</div>`;
   show('end'); field(); $('say').textContent = `Projected record ${r.wins} and ${r.losses}`;
   $('redo').onclick = reset;
   $('copy').onclick = async ev => {
@@ -253,14 +267,20 @@ const loaded = {}, HOW = {
   <p>Ratings count strength of competition. For every season we work out how good each team's offense and defense were from all the scores, then how good the opponents on each schedule were. Offensive players gain or lose for the defenses they faced, and defenders for the offenses they faced. The stats shown are the real totals, not adjusted.</p>
   <p>A bust marks a Pro Football Hall of Famer, and only with a team he earned it with. A team counts if his seasons and Pro Bowls there come close to those with his best team, so a few players have two. The list runs through the class of 2026. Tom Brady is marked with New England, though 2028 is the first class he can join.</p>
   <p>Season values come from published season values for most quarterbacks, backs and receivers. For defenders and linemen no public season value exists, so they are estimated from career value, Pro Bowls and, from 1999 on, season stats. Lines are rated on rushing yards per carry, sack rate and the men on them. Before 1978 there are no team sack numbers, so lines use points scored and allowed instead.</p>
-  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since 1970. We measured how much strength at each position moved a team's average margin; on seasons held out of the fit it missed by about ${m.fit.miss} points a game. Your 17 opponents are drawn from the ${m.last} teams, at their strength through ${day}.</p>
+  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since 1970. We measured how much strength at each position moved a team's average margin; on seasons held out of the fit it missed by about ${m.fit.miss} points a game. The margin levels off near the best real teams, and only the best lineup the game allows is set to go 17-0. Your 17 opponents are drawn from the ${m.last} teams, at their strength through ${day}.</p>
   <p>Rosters, stats and scores: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0) and <a href="https://github.com/ColeBallard/nfl-data">ColeBallard/nfl-data</a>. Season lines for skill players and career values originate with <a href="https://www.pro-football-reference.com/">Pro Football Reference</a>. Pro Bowls and Hall of Fame: <a href="https://en.wikipedia.org/wiki/Lists_of_Pro_Bowl_players">Wikipedia</a> (CC BY-SA 4.0).</p>`,
   basketball: (m, day) => `<p>A rating uses a player's best three seasons with that team in that era, so the same player can be a star for one team and a poor pick for another. Fewer than three seasons counts for a bit less. A season is named by the year it starts, so the 1990s run from 1990–91 to 1999–2000.</p>
-  <p>A season's value is box plus-minus, an estimate of the points a player adds per 100 possessions compared with an average player that season, times how much he played. It starts in 1973–74, so earlier seasons are estimated from the stats kept then. One scale covers all five starting positions. Players with few minutes are pulled toward average.</p>
+  <p>A season's value is box plus-minus, an estimate of the points a player adds per 100 possessions compared with an average player that season, times how much he played. It starts in 1973–74, so earlier seasons are estimated from the stats kept then. One scale covers all five starting positions. Guards can play either guard spot, and players listed as forward-centers or guard-forwards can take either of theirs. Players with few minutes are pulled toward average.</p>
   <p>Ratings count strength of competition: each season is adjusted for how good the opponents on that team's schedule were. The stats shown are the real averages, not adjusted.</p>
   <p>A sixth man has to have started fewer than half of his games in a season with that team, and he is rated only on those seasons. Complete records of starts begin in 1981–82. Before that, a player counts as a sixth man if he was outside his team's top five in minutes a game. John Havlicek, Boston's sixth man until 1969, is set by hand.</p>
-  <p>The record adds up what each pick is worth against an average starter today, scaled to ${n0(m.fit.seasons)} real team seasons since ${m.first}, with the rest of the bench taken as average. Superstars share one ball, so stacking them adds less and less. Your 82 games are spread over the ${m.last}–${String(m.last + 1).slice(2)} teams, at their strength through ${day}.</p>
+  <p>The record adds up what each pick is worth against an average starter today, scaled to ${n0(m.fit.seasons)} real team seasons since ${m.first}, with the rest of the bench taken as average. Past the best real teams, extra stars add less and less, until you get close to the best lineup the game allows. That one is set to go 82-0. Your 82 games are spread over the ${m.last}–${String(m.last + 1).slice(2)} teams, at their strength through ${day}.</p>
   <p>Rosters, stats and scores originate with <a href="https://www.basketball-reference.com/">Basketball Reference</a>, by way of <a href="https://github.com/sumitrodatta/bball-reference-datasets">sumitrodatta/bball-reference-datasets</a>.</p>`,
+  baseball: (m, day) => `<p>A rating uses a player's best three seasons with that team in that era, so the same player can be a star for one team and a poor pick for another. Fewer than three seasons counts for a bit less.</p>
+  <p>A season's value is wins above replacement (WAR), which covers hitting, running, fielding and position, or pitching. Through ${m.last - 2} it averages the Baseball-Reference and FanGraphs versions. For ${m.last - 1} and ${m.last} it is the FanGraphs version, and a player traded in those years is shared between his teams by games. Shortened seasons are scaled up to 162 games and pulled a little toward average.</p>
+  <p>Ratings count strength of competition: hitters gain or lose for the pitching and defense they faced, and pitchers for the hitting they faced. The stats shown are the real totals, not adjusted.</p>
+  <p>Any hitter can be the DH, rated on his bat alone. A utility player covered at least three positions in a season, with the outfield as one, and is rated on those seasons. A middle reliever pitched in relief with fewer than 15 saves, and is rated on those seasons.</p>
+  <p>The record comes from ${n0(m.fit.seasons)} real team seasons since ${m.first}, which show how many runs a game each win of value adds. The rest of the staff and bench are taken as average. The margin levels off near the best real teams, and only the best lineup the game allows is set to go 162-0. Your opponents are the ${m.last} teams, at their strength through ${day}.</p>
+  <p>WAR: <a href="https://github.com/Neil-Paine-1/MLB-WAR-data-historical">Neil Paine</a> (MIT), and FanGraphs by way of <a href="https://github.com/keownb/R-Baseball-Experiments">keownb/R-Baseball-Experiments</a>. Stats and rosters: <a href="https://sabr.org/lahman-database/">SABR Lahman Baseball Database</a> (CC BY-SA 3.0). ${m.last} box scores: <a href="https://github.com/SebastianAbarca/baseball-analytics">SebastianAbarca/baseball-analytics</a> and <a href="https://github.com/JarvisLee511/mlb-playoff-predictor-2026">JarvisLee511/mlb-playoff-predictor-2026</a>.</p>`,
 };
 let want = '';
 async function choose(sport) {
@@ -278,10 +298,10 @@ async function choose(sport) {
   $('how').innerHTML = HOW[sport](m, day); $('go').disabled = false; $('go').textContent = 'Spin the first team';
   return true;
 }
-for (const id of ['football', 'basketball']) $('sport-' + id).onchange = () => choose(id);
+for (const id in SPORT) $('sport-' + id).onchange = () => choose(id);
 (async () => {
   const old = read(KEY), saved = old && old.v === 1;
-  if (!await choose(saved && old.sport === 'basketball' ? 'basketball' : 'football')) return;
+  if (!await choose(saved && SPORT[old.sport] ? old.sport : 'football')) return;
   if (saved) try { pool = E.buildPool(data, old.span); g = old; if (Object.values(picks()).some(p => !p.name)) throw 0; if (g.picks.length === total()) finish(false); else { show('draft'); field(); land(); } return; } catch { g = null; }
   home();
 })();

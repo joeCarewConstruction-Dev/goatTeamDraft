@@ -11,7 +11,7 @@ import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / '.cache'
 o = json.load(open(C / 'raw.json'))
-NEED = dict(QB=1, RB=2, WR=2, TE=1, OL=1, DL=1, ILB=1, OLB=2, DB=2, SS=1)
+NEED = dict(QB=1, RB=2, WR=2, TE=2, OL=1, DL=1, ILB=1, OLB=2, DB=2, SS=1)
 IDX = {'OL': 2, 'DL': 4}
 
 # value at each position, per team season

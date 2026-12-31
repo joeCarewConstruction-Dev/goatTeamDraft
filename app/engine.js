@@ -4,11 +4,11 @@
   // Football: values add up to points a game; 17 games.
   SPORTS.football = {
    slots: [
-    ['QB', 'QB'], ['RB1', 'RB'], ['RB2', 'RB'], ['WR1', 'WR'], ['WR2', 'WR'], ['TE', 'TE'], ['OL', 'OL'],
+    ['QB', 'QB'], ['RB1', 'RB'], ['RB2', 'RB'], ['WR1', 'WR'], ['WR2', 'WR'], ['TE', 'TE'], ['TE2', 'TE'], ['OL', 'OL'],
     ['DL', 'DL'], ['ILB', 'ILB'], ['OLB1', 'OLB'], ['OLB2', 'OLB'], ['DB1', 'DB'], ['DB2', 'DB'], ['SS', 'SS'],
    ],
    label: { QB: 'Quarterback', RB: 'Running back', WR: 'Wide receiver', TE: 'Tight end', OL: 'Offensive line', DL: 'Defensive line', ILB: 'Inside linebacker', OLB: 'Outside linebacker', DB: 'Defensive back', SS: 'Strong safety' },
-   show: { QB: 3, RB: 5, WR: 6, TE: 3, ILB: 4, OLB: 5, DB: 6, SS: 3 },
+   show: { QB: 3, RB: 5, WR: 6, TE: 4, ILB: 4, OLB: 5, DB: 6, SS: 3 },
    repeat: true,      // a team can come up again after it has been drafted from
    games: 17, spread: 13.5, home: 1.5, cap: 20,      // no team since 1970 has averaged a margin above about 20
   };
@@ -32,6 +32,16 @@
   }
   function nameIn(names, y) { let n = names[0][1]; for (const [from, x] of names) if (from <= y) n = x; return n; }
 
+  // Baseball: any hitter can be the DH, rated on his bat alone. A utility player covered three or more positions in a season.
+  // Middle relievers are rated on seasons in the bullpen without the closer's job.
+  SPORTS.baseball = {
+   slots: [['C', 'C'], ['1B', '1B'], ['2B', '2B'], ['3B', '3B'], ['SS', 'SS'], ['LF', 'LF'], ['CF', 'CF'], ['RF', 'RF'], ['DH', 'DH'], ['UT', 'UT'],
+    ['SP1', 'SP'], ['SP2', 'SP'], ['SP3', 'SP'], ['MR1', 'MR'], ['MR2', 'MR']],
+   label: { C: 'Catcher', '1B': 'First base', '2B': 'Second base', '3B': 'Third base', SS: 'Shortstop', LF: 'Left field', CF: 'Center field', RF: 'Right field', DH: 'Designated hitter', UT: 'Utility player', SP: 'Starting pitcher', MR: 'Middle reliever' },
+   show: { C: 3, '1B': 3, '2B': 3, '3B': 3, SS: 3, LF: 3, CF: 3, RF: 3, DH: 5, UT: 4, SP: 6, MR: 5 },
+   repeat: true,
+   games: 162, spread: 4, home: .35, cap: 2.6,       // runs a game; the best real teams average about 2
+  };
   function make(sport) {
   const { label: LABEL, show: SHOW, games: GAMES, spread: SPREAD, home: HOME, cap: CAP, repeat: REPEAT } = SPORTS[sport];
   const SLOTS = SPORTS[sport].slots.map(([id, type]) => ({ id, type })), TYPES = Object.keys(LABEL);
@@ -63,8 +73,10 @@
         if (types) { add(types, xs); continue; }
         // Positions by season: keep those he played in at least a third of his seasons there, most common first.
         const n = {}; for (const x of xs) for (const p of x[4]) n[p] = (n[p] || 0) + 1;
-        add(Object.keys(n).filter(p => n[p] >= xs.length / 3).sort((a, b) => n[b] - n[a]), xs);
-        const bench = xs.filter(x => x[5]); if (bench.length) add(['6TH'], bench);
+        if (Object.keys(n).length) { const by = Object.keys(n).sort((a, b) => n[b] - n[a]), often = by.filter(p => n[p] >= xs.length / 3); add(often.length ? often : by.slice(0, 1), xs); }
+        // Roles with a rating of their own. Basketball marks bench seasons with a 1; baseball gives each role its value.
+        const roles = {}; for (const x of xs) for (const [r, v] of Object.entries(x[5] === 1 ? { '6TH': x[1] } : x[5] || {})) (roles[r] ||= []).push([x[0], v, x[2], x[3]]);
+        for (const r in roles) add([r], roles[r]);
       }
     }
     for (const e of pool.values()) {
@@ -87,7 +99,20 @@
       for (const p of e.players) { const t = p.types[0]; n[t] = (n[t] || 0) + 1; if (n[t] <= SHOW[t]) kept.push(p); }
       e.players = kept; delete e.seasons;
     }
-    return [...pool.values()];
+    const all = [...pool.values()]; perfect(meta, all); return all;
+  }
+
+  const worth = (meta, type, p) => meta.points[type] * (p.value - meta.base[type]) / SLOTS.filter(x => x.type === type).length;
+  const chance = (meta, margin, t, home) => winProb(margin - meta.today[t][0] + (home ? HOME : -HOME));
+  // What the best possible lineup adds up to, and the margin that wins every game. That lineup is set to go undefeated.
+  function perfect(meta, pool) {
+    const men = pool.flatMap(e => [...Object.values(e.units), ...e.players].flatMap(p => p.types.map(t => [worth(meta, t, p), t, p, e.team]))).sort((a, b) => b[0] - a[0]);
+    const left = {}, names = new Set(), teams = new Set(); let sum = 0;
+    for (const s of SLOTS) left[s.type] = (left[s.type] || 0) + 1;
+    for (const [v, t, p, team] of men) if (left[t] && !names.has(p.name) && (REPEAT || !teams.has(team))) { left[t]--; names.add(p.name); teams.add(team); sum += v; }
+    let m = 0; const n = Object.keys(meta.today).length;
+    while (Object.keys(meta.today).reduce((a, t) => a + (chance(meta, m, t, 1) + chance(meta, m, t, 0)) / 2, 0) / n * GAMES < GAMES - .3) m += CAP / 50;
+    meta.perfect = { sum, margin: m };
   }
 
   const openTypes = picks => [...new Set(SLOTS.filter(s => !picks[s.id]).map(s => s.type))];
@@ -124,14 +149,15 @@
   // Points a game better or worse than an average team today, then a season against this season's teams.
   function project(meta, picks) {
     const parts = SLOTS.map(s => {
-      const p = picks[s.id], share = SLOTS.filter(x => x.type === s.type).length;
-      return { slot: s, pick: p, points: meta.points[s.type] * (p.value - meta.base[s.type]) / share };
+      return { slot: s, pick: picks[s.id], points: worth(meta, s.type, picks[s.id]) };
     });
     const sum = parts.reduce((a, x) => a + x.points, 0);
-    const margin = CAP * Math.tanh(sum / CAP);
+    // Up to the range of real teams the margin levels off near the best of them. Past that it climbs toward a perfect season.
+    const real = x => CAP * Math.tanh(x / CAP), top = meta.perfect, share = Math.max(0, Math.min(1, sum / top.sum));
+    const margin = real(sum) + (top.margin - real(top.sum)) * share ** 6;
     const rnd = seeded(SLOTS.map(s => picks[s.id].id).join());
     const order = Object.keys(meta.today).sort().map(t => [rnd(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const games = Array.from({ length: GAMES }, (_, i) => { const t = order[i % order.length], home = (i + Math.floor(i / order.length)) % 2 === 0; return { week: i + 1, team: t, home, p: winProb(margin - meta.today[t][0] + (home ? HOME : -HOME)) }; });
+    const games = Array.from({ length: GAMES }, (_, i) => { const t = order[i % order.length], home = (i + Math.floor(i / order.length)) % 2 === 0; return { week: i + 1, team: t, home, p: chance(meta, margin, t, home) }; });
     const wins = Math.round(games.reduce((a, g) => a + g.p, 0));
     // Share the wins out by opponent: the whole part of the expected wins, then the closest calls.
     const by = order.map(t => { const own = games.filter(g => g.team === t).sort((a, b) => b.p - a.p), x = own.reduce((a, g) => a + g.p, 0); return { own, n: Math.floor(x), rest: x % 1 }; }).filter(x => x.own.length);
@@ -141,5 +167,5 @@
   }
   return { sport, SLOTS, LABEL, TYPES, GAMES, buildPool, openTypes, optionsFor, spinnable, odds, spin, project, rate, winProb, nameIn };
   }
-  root.Engine = { football: make('football'), basketball: make('basketball') };
+  root.Engine = { football: make('football'), basketball: make('basketball'), baseball: make('baseball') };
 })(typeof window === 'undefined' ? globalThis : window);

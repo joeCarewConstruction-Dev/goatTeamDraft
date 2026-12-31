@@ -1,6 +1,6 @@
 # GOAT Team Draft
 
-Pick football or basketball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 14 in football, or five starters and a sixth man in basketball. A football team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. You can respin twice in a draft. The app then projects your team's record in today's NFL or NBA.
+Pick football, basketball or baseball, spin a random team and era, draft one player (or a whole football line) from it, and repeat until every position is filled: 15 in football, five starters and a sixth man in basketball, or eight fielders, a DH, a utility player, three starters and two middle relievers in baseball. A football or baseball team can come up again, at odds that halve with each pick from it and shrink with the open positions it can still fill; a basketball team you have drafted from cannot, in any era. You can respin twice in a draft. The app then projects your team's record in today's NFL, NBA or MLB.
 
 ## Run it
 
@@ -21,9 +21,13 @@ Build the roster files first (see below), then open http://localhost:8000. Run t
 | Older season lines, and team scores from 1970 to 1977 | [Jonathan94110/fantasy-decade-top-100-](https://github.com/Jonathan94110/fantasy-decade-top-100-), which states no license |
 | Pro Bowls (`data/pro_bowls.txt`) | [Wikipedia](https://en.wikipedia.org/wiki/Lists_of_Pro_Bowl_players), CC BY-SA 4.0 |
 | Hall of Fame (`data/hall_of_fame.txt`) | [Wikipedia](https://en.wikipedia.org/wiki/List_of_Pro_Football_Hall_of_Fame_inductees), CC BY-SA 4.0; main teams worked out from seasons and Pro Bowls |
+| Baseball value, through 2024 | [Neil-Paine-1/MLB-WAR-data-historical](https://github.com/Neil-Paine-1/MLB-WAR-data-historical), MIT |
+| Baseball value and appearances for 2025 and 2026 | FanGraphs and others, by way of [keownb/R-Baseball-Experiments](https://github.com/keownb/R-Baseball-Experiments), MIT for the code |
+| Baseball stats and rosters through 2025 | [SABR Lahman Baseball Database](https://sabr.org/lahman-database/), CC BY-SA 3.0, from [cbwinslow/lahman-database-csv](https://github.com/cbwinslow/lahman-database-csv) |
+| Baseball box scores and game scores for 2026 | [SebastianAbarca/baseball-analytics](https://github.com/SebastianAbarca/baseball-analytics), which states no license, and [JarvisLee511/mlb-playoff-predictor-2026](https://github.com/JarvisLee511/mlb-playoff-predictor-2026), MIT |
 | All basketball data | Basketball Reference, by way of [sumitrodatta/bball-reference-datasets](https://github.com/sumitrodatta/bball-reference-datasets), which states no license |
 
-`app/football.json` and `app/basketball.json` are built from these. They are not stored in this public repository, because several of the sources state no license. Build them before the first run, and again to refresh:
+`app/football.json`, `app/basketball.json` and `app/baseball.json` are built from these. They are not stored in this public repository, because several of the sources state no license. Build them before the first run, and again to refresh:
 
 ```
 pip install pandas numpy
@@ -31,6 +35,7 @@ data/fetch.sh
 python3 data/build_football.py
 python3 data/rate_football.py
 python3 data/build_basketball.py
+python3 data/build_baseball.py
 ```
 
 For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`, and add the new Pro Bowl names.
@@ -48,3 +53,13 @@ For a new season, change `LAST` in `data/build_football.py` and `data/fetch.sh`,
 - A season's value is box plus-minus, adjusted for strength of schedule, times the share of the team's minutes played. Seasons before 1973-74 have no published plus-minus, so it is estimated. Seasons are named by the year they start.
 - A sixth man must have started fewer than half of his games in a season, and is rated on those seasons only. Before 1981-82 there are no complete records of starts, so anyone outside the team's top five in minutes a game counts, apart from three Celtics set by hand in the script.
 - The record adds up each pick against an average starter today, with less and less credit for stacking stars, over 82 games. Box plus-minus is itself built from team results, so its fit to real team seasons is close by design and is not a test of the projection.
+- Guards can play either guard spot. Players listed as forward-center or guard-forward can take either of theirs.
+
+## How baseball ratings work
+
+- A season's value is wins above replacement for that team, per 162 games, adjusted for the pitching or hitting faced. Any hitter can be the DH, rated on his bat alone.
+- A utility player covered three or more positions in a season. A middle reliever pitched in relief with fewer than 15 saves. Both are rated on those seasons only.
+
+## Perfect records
+
+In every sport the projected margin levels off near the best real teams. Close to the best lineup the game allows it climbs again, and that lineup is set to go undefeated: 17-0, 82-0 or 162-0.

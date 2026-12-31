@@ -17,8 +17,8 @@ function draft(pool, choose) {
   }
   return picks;
 }
-test('the lineup has the fourteen positions asked for', () => {
-  assert.deepEqual(E.SLOTS.map(s => s.id), ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'TE', 'OL', 'DL', 'ILB', 'OLB1', 'OLB2', 'DB1', 'DB2', 'SS']);
+test('the lineup has the fifteen positions asked for', () => {
+  assert.deepEqual(E.SLOTS.map(s => s.id), ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'TE', 'TE2', 'OL', 'DL', 'ILB', 'OLB1', 'OLB2', 'DB1', 'DB2', 'SS']);
 });
 test('players are rated by the team and era they came from', () => {
   const dallas = find(10, 'DAL1990', 'Emmitt Smith'), arizona = find(10, 'ARI2000', 'Emmitt Smith');

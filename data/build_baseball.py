@@ -1,0 +1,195 @@
+"""Build app/baseball.json from .cache/mlb (run data/fetch.sh first).
+
+A player-season's value is wins above replacement (WAR) for that team, scaled to a 162-game season
+and adjusted for the strength of the pitching or hitting he faced.
+"""
+import json, re, unicodedata
+from collections import defaultdict
+from pathlib import Path
+import numpy as np, pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+C = ROOT / '.cache/mlb'
+L, K, ERA = C / 'lahman/data', C / 'R-Baseball-Experiments/data_cache', C / 'baseball-analytics/baseball_construction/data/era'
+FIRST, LAST, RPW = 1970, 2026, 9.7                # RPW: runs per win
+lah = lambda f: pd.read_csv(L / f'{f}.csv', encoding='utf-8-sig', low_memory=False)
+norm = lambda s: re.sub(r'[^a-z ]', '', unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower())
+short = lambda s: re.sub(r'\s+(jr|sr|ii|iii|iv)$', '', norm(s)).replace(' ', '')
+
+# ---------- franchises ----------
+FR = dict(LAA='ANA', CAL='ANA', OAK='ATH', MIA='FLA', MON='WSN', TBR='TBD', WSA='TEX')
+fr = lambda c: FR.get(c, c)
+Tm = lah('Teams'); Tm = Tm[Tm.yearID >= FIRST]; Tm['t'] = Tm.franchID.map(lambda f: 'ATH' if f == 'OAK' else f)
+TEAM = {(r.teamID, r.yearID): r.t for r in Tm.itertuples()}
+names = {}
+for t, d in Tm.sort_values('yearID').groupby('t'):
+    n = []
+    for r in d.itertuples():
+        if not n or n[-1][1] != r.name: n.append([r.yearID, r.name])
+    names[t] = n
+names['ANA'].append([2016, 'Los Angeles Angels'])      # Lahman keeps 'of Anaheim' throughout
+
+# ---------- games: scores, run margins and strength of schedule ----------
+e = pd.read_csv(C / 'neil/mlb-elo-latest.csv', low_memory=False)
+e = e[e.season.between(FIRST, LAST - 2) & e.playoff.isna() & (e.is_home == 1) & e.score1.notna()]
+S = [(int(r.season), r.team1, r.team2, r.score1, r.score2) for r in e.itertuples()]
+MLBAM = {108: 'ANA', 109: 'ARI', 110: 'BAL', 111: 'BOS', 112: 'CHC', 113: 'CIN', 114: 'CLE', 115: 'COL', 116: 'DET', 117: 'HOU', 118: 'KCR', 119: 'LAD', 120: 'WSN', 121: 'NYM',
+         133: 'ATH', 134: 'PIT', 135: 'SDP', 136: 'SEA', 137: 'SFG', 138: 'STL', 139: 'TBD', 140: 'TEX', 141: 'TOR', 142: 'MIN', 143: 'PHI', 144: 'ATL', 145: 'CHW', 146: 'FLA', 147: 'NYY', 158: 'MIL'}
+g = pd.read_csv(C / 'mlb-playoff-predictor-2026/data/gamelogs.csv'); g = g[g.season.between(LAST - 1, LAST)]
+for (y, _), d in g.groupby(['season', 'game_id']):
+    if len(d) == 2: a, h = d.itertuples(); S.append((y, MLBAM[a.team_id], MLBAM[h.team_id], a.h_runs, h.h_runs))
+S = pd.DataFrame(S + [(y, b, a, q, p) for y, a, b, p, q in S], columns=['y', 't', 'opp', 'pf', 'pa'])
+SOS = {}                                          # (team, season) -> run prevention its hitters faced, hitting its pitchers faced; runs a game
+for y, d in S.groupby('y'):
+    ts = sorted(set(d.t)); n = len(ts); i = d.t.map(ts.index).values; j = d.opp.map(ts.index).values; k = np.arange(len(d))
+    M = np.zeros((len(d), 2 * n)); M[k, i] = 1; M[k, n + j] = -1
+    z = np.linalg.solve(M.T @ M + 20 * np.eye(2 * n), M.T @ (d.pf - d.pf.mean()).values)
+    for q, t in enumerate(ts): SOS[(t, y)] = (z[n:][j[i == q]].mean(), z[:n][j[i == q]].mean())
+margin = (S.pf - S.pa).groupby([S.t, S.y]).mean(); games = S.groupby(['t', 'y']).size()
+print('team seasons', len(margin), 'games', games.xs(LAST, level='y').min(), games.xs(LAST - 1, level='y').min())
+
+# ---------- WAR ----------
+# To 2024: Neil Paine's average of Baseball-Reference and FanGraphs, split by team.
+N = pd.read_csv(C / 'neil/jeffbagwell_war_historical_2025.csv', low_memory=False); N = N[N.year_ID.between(FIRST, LAST - 2)]
+FIELD = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH']
+W = pd.DataFrame(dict(pid=N.key_bbref, name=N.player_name, y=N.year_ID, t=N.franch_ID, pa=N.pa, bat=N.bwar162, stick=(N.bat162 + N.bsr162 + N.rep162 - 17.5 * N.pa / 650) / RPW,
+                      ip=N.innings, gp=N.g_pitch.fillna(0), gs=N.starts.fillna(0), pit=N.pwar162, **{f: N[f'gms_{f}'].fillna(0) for f in FIELD}))
+W = W.groupby(['pid', 'y', 't'], as_index=False).agg({**{c: 'sum' for c in W.columns if c not in ('pid', 'y', 't', 'name')}, 'name': 'first'})
+
+# The last two seasons: FanGraphs WAR. It gives a traded player one total, shared here by games for each team.
+P25 = lah('People').set_index('playerID'); full = (P25.nameFirst.fillna('') + ' ' + P25.nameLast.fillna('')).to_dict()
+FGC = lambda k, y: pd.DataFrame(json.load(open(K / f'fg/{k}_{y}.json'))['rows'])
+def stem(name): p = norm(re.sub(r'\s+(Jr\.?|Sr\.?|II|III|IV)$', '', name)).split(); p = p[:1] + [x for x in p[1:] if len(x) > 1]; return (''.join(p[1:])[:5] + p[0][:2]) if len(p) > 1 else ''
+def recent(y):
+    if y <= 2025:
+        ap = lah('Appearances'); ap = ap[ap.yearID == y].copy(); ap['t'] = [TEAM[(a, y)] for a in ap.teamID]
+        pt = lah('Pitching'); pt = pt[pt.yearID == y].copy(); pt['t'] = [TEAM[(a, y)] for a in pt.teamID]
+    else:
+        ap = pd.read_csv(K / f'supp_Appearances_{y}.csv'); ap['t'] = ap.teamID.map(fr); pt = pd.read_csv(K / f'supp_Pitching_{y}.csv'); pt['t'] = pt.teamID.map(fr)
+    ap = ap.groupby(['playerID', 't']).sum(numeric_only=True).reset_index(); pt = pt.groupby(['playerID', 't'])[['G', 'GS']].sum().reset_index()
+    by = defaultdict(set)
+    for r in ap.itertuples():
+        by[re.sub(r'\d+$', '', r.playerID)].add(r.playerID)
+        if r.playerID in full: by[short(full[r.playerID])].add(r.playerID)
+    tm = ap.groupby('playerID').t.agg(set).to_dict(); gm = ap.groupby('playerID').G_all.sum().to_dict()
+    def find(r):
+        c = by[short(r.PlayerName)] or by[stem(r.PlayerName)]
+        if not c: k = stem(r.PlayerName); c = {p for p in tm if p[:len(k) - 2] == k[:-2] and fr(r.TeamName) in tm[p]}     # last name and team
+        if len(c) > 1: c = {p for p in c if fr(r.TeamName) in tm[p]} or c
+        if len(c) > 1: c = {min(c, key=lambda p: abs(gm[p] - r.G))}
+        return next(iter(c), None)
+    rows, lost = {}, []
+    b, p = FGC('bat', y), FGC('pit', y); b['id'] = [find(r) for r in b.itertuples()]; p['id'] = [find(r) for r in p.itertuples()]
+    lost = list(b[b.id.isna() & (b.PA > 100)].PlayerName) + list(p[p.id.isna() & (p.IP > 20)].PlayerName)
+    b0 = b; b = b.dropna(subset='id').drop_duplicates('id').set_index('id'); p = p.dropna(subset='id').drop_duplicates('id').set_index('id')
+    st = sticks(y, b)
+    for i, d in ap.groupby('playerID'):
+        nm = b.PlayerName.get(i) or p.PlayerName.get(i)
+        if not nm: continue
+        hit = i in b.index and b.PA[i] > 0; q = pt[pt.playerID == i].set_index('t')
+        for r in d.itertuples():
+            f = r.G_all / d.G_all.sum(); gp = q.G.get(r.t, 0); fp = gp / q.G.sum() if len(q) and q.G.sum() else 0
+            rows[(i, r.t)] = dict(pid=i, name=nm, y=y, t=r.t, pa=b.PA[i] * f if hit else 0, bat=b.WAR[i] * f if hit else 0, stick=st.get(i, 0) * f if hit else 0,
+                                  ip=p.IP[i] * fp if i in p.index else 0, gp=gp, gs=q.GS.get(r.t, 0), pit=p.WAR[i] * fp if i in p.index else 0,
+                                  **{k: getattr(r, 'G_' + k.lower()) if k[0].isalpha() else d.loc[r.Index, 'G_' + k.lower()] for k in FIELD})
+    print(y, len(rows), 'player-teams; no match for', lost[:12])
+    for r in b0[b0.id.isna() & (b0.PA > 100)].itertuples():      # a few regulars are missing from the 2025 appearance table: use the FanGraphs team
+        if r.TeamName in FR or r.TeamName in names:
+            rows[(r.PlayerName, 0)] = {**dict.fromkeys(FIELD, 0), **dict(pid=stem(r.PlayerName) + '01', name=r.PlayerName, y=y, t=fr(r.TeamName), pa=r.PA, bat=r.WAR, stick=r.WAR, ip=0, gp=0, gs=0, pit=0), **({r.position: r.G} if r.position in FIELD else {})}
+    return pd.DataFrame(rows.values())
+# Hitting alone, for the DH spot: runs above average from the box score, plus the replacement allowance.
+def sticks(y, b):
+    if y <= 2025:
+        d = lah('Batting'); d = d[d.yearID == y].groupby('playerID').sum(numeric_only=True); d['PA'] = d.AB + d.BB + d.HBP + d.SF + d.SH
+    else:
+        d = pd.read_csv(ERA / f'fg_batting_{y}.csv'); m = {int(x): i for i, x in b.xMLBAMID.dropna().items()}; d['id'] = d.key_mlbam.map(m); d = d.dropna(subset='id').set_index('id')
+    ub = d.BB - d.IBB; one = d.H - d['2B'] - d['3B'] - d.HR
+    w = .69 * ub + .72 * d.HBP + .89 * one + 1.27 * d['2B'] + 1.62 * d['3B'] + 2.1 * d.HR; den = d.AB + ub + d.SF + d.HBP
+    runs = (w / den - w.sum() / den.sum()) / 1.2 * d.PA
+    return ((runs + 20.5 * d.PA / 650 - 17.5 * d.PA / 650) / RPW).fillna(0).to_dict()
+W = pd.concat([W] + [recent(y) for y in (LAST - 1, LAST)], ignore_index=True)
+assert set(W.t) == set(names), set(W.t) ^ set(names)
+
+# ---------- box score lines and All-Stars ----------
+def lines(f, cols):
+    d = lah(f); d = d[d.yearID.between(FIRST, 2025)]; d['t'] = [TEAM[k] for k in zip(d.teamID, d.yearID)]
+    return {k: list(map(int, v)) for k, v in zip(d.groupby(['playerID', 'yearID', 't']).groups, d.groupby(['playerID', 'yearID', 't'])[cols].sum().values)}
+BL, PL = lines('Batting', ['AB', 'H', 'HR', 'RBI', 'SB']), lines('Pitching', ['W', 'L', 'SV', 'IPouts', 'ER', 'SO'])
+key = {(i, y): 1 for i, y in zip(*[lah('AllstarFull')[c] for c in ('playerID', 'yearID')])}; s26 = pd.read_csv(K / f'supp_AllstarFull_{LAST}.csv'); key.update({(i, LAST): 1 for i in s26.playerID})
+bb = {**{r.playerID: r.bbrefID for r in P25.reset_index().itertuples() if isinstance(r.bbrefID, str)}}; back = {v: k for k, v in bb.items()}
+for f, cols, out in (('batting', ['AB', 'H', 'HR', 'RBI', 'SB'], BL), ('pitching', ['W', 'L', 'SV', 'IP', 'ER', 'SO'], PL)):
+    d = pd.read_csv(ERA / f'fg_{f}_{LAST}.csv').fillna(0); one = W[(W.y == LAST)].groupby('pid').filter(lambda x: len(x) == 1); who = defaultdict(list)
+    for r in one.itertuples(): who[short(r.name)].append((r.pid, r.t, r.pa, r.ip))
+    for r in d.to_dict('records'):                # men with one team all season; a split season has no line of its own
+        c = who.get(short(r['Name']), []); c = [x for x in c if abs((x[2] - r['PA']) if f == 'batting' else (x[3] - r['IP'])) < 1.5]
+        if len(c) == 1:
+            v = [r[k] for k in cols]
+            if f == 'pitching': v[3] = int(v[3]) * 3 + round(v[3] % 1 * 10)
+            out[(c[0][0], LAST, c[0][1])] = list(map(int, v))
+
+# ---------- values ----------
+n = pd.Series([games.get((t, y), 162) for t, y in zip(W.t, W.y)]); keep = (n / (n + 30) / (162 / 192)).clip(upper=1)   # pull short seasons toward replacement
+sosb = np.array([SOS[k][0] for k in zip(W.t, W.y)]); sosp = np.array([SOS[k][1] for k in zip(W.t, W.y)])
+full_pa, full_ip = 6200 * n / 162, 1445 * n / 162
+W['vb'] = (W.bat + sosb * 162 / RPW * W.pa / full_pa) * keep; W['vd'] = (W.stick + sosb * 162 / RPW * W.pa / full_pa) * keep
+W['vp'] = (W.pit + .6 * sosp * 162 / RPW * W.ip / full_ip) * keep      # published pitching WAR already counts part of the opposition
+W['n'] = n; r = n / 162
+fg = W[FIELD[:8]]; of = W[['LF', 'CF', 'RF']].sum(axis=1)
+W['ut'] = sum((W[c] >= 8 * r).astype(int) for c in FIELD[:5]) + (of >= 8 * r) >= 3
+W['sv'] = [PL.get((back.get(p, p), y, t), PL.get((p, y, t), [0] * 6))[2] for p, y, t in zip(W.pid, W.y, W.t)]
+W['sp'] = (W.gs >= 8 * r) & (W.gs >= W.gp / 2); W['mr'] = ~W.sp & (W.gp >= 20 * r) & (W.gs <= W.gp / 4) & (W.sv < 15 * r)
+hit = W.pa >= 60 * r
+W['main'] = fg.idxmax(axis=1).where(fg.max(axis=1) >= 15 * r)
+
+# ---------- how value turns into winning margin (runs a game) ----------
+rows = {}
+for k, d in W.groupby(['t', 'y']):
+    h = d[d.pa > 0].sort_values('pa', ascending=False); u = d[d.ut & (d.pa >= 60)].vb; nine = h.head(9).vb.sum(); s = d[d.sp].sort_values('gs', ascending=False).vp.head(3).sum(); q = d[d.mr].sort_values('ip', ascending=False).vp.head(4).nlargest(2).sum()
+    rows[k] = dict(nine=nine, sp=s, mr=q, rest=d.vb.sum() + d.vp.sum() - nine - s - q)
+X = pd.DataFrame(rows).T; X.index.names = ['t', 'y']; J = X.join((margin + pd.Series({k: sum(v) for k, v in SOS.items()}).rename_axis(['t', 'y'])).rename('m'), how='inner')
+Z = J - J.groupby('y').transform('mean'); M = Z[list(X)].values; fit = lambda a, b: np.linalg.solve(a.T @ a + 5 * np.eye(a.shape[1]), a.T @ b)
+coef = dict(zip(X, fit(M, Z.m.values))); yr = Z.index.get_level_values('y'); pred = np.zeros(len(Z))
+for i in range(5): te = yr % 5 == i; pred[te] = M[te] @ fit(M[~te], Z.m[~te])
+print(f'{len(J)} team seasons, runs a game per win of value', {k: round(v, 3) for k, v in coef.items()}, 'correlation', np.corrcoef(pred, Z.m)[0, 1].round(3), 'best margin', margin.nlargest(3).round(2).to_dict())
+wp = S.assign(w=S.pf > S.pa).groupby(['t', 'y']).agg(w=('w', 'mean'), m=('pf', 'mean'), a=('pa', 'mean')); print('win share per run', np.polyfit(wp.m - wp.a, wp.w, 1).round(3))
+
+# average regulars, last three seasons
+R = W[W.y > LAST - 3]; base = {}
+for p in FIELD[:8]: base[p] = R[R.main == p].sort_values('pa', ascending=False).groupby(['t', 'y']).head(1).vb.mean()
+base['DH'] = R[R.pa >= 60].sort_values('DH', ascending=False).groupby(['t', 'y']).head(1).vd.mean(); base['UT'] = R[R.ut].sort_values('pa', ascending=False).groupby(['t', 'y']).head(1).vb.mean()
+base['SP'] = R[R.sp].sort_values('gs', ascending=False).groupby(['t', 'y']).head(3).vp.mean(); base['MR'] = R[R.mr].sort_values('ip', ascending=False).groupby(['t', 'y']).head(3).vp.mean()
+
+# ---------- rating curves, on ten-year windows ----------
+def best3(v): v = sorted(v)[-3:]; return sum(v) / len(v) * (len(v) + (3 - len(v)) * .75) / 3
+W['dec'] = W.y // 10; pairs = W.groupby(['t', 'dec']).ngroups
+def curve(mask, col, k):
+    v = sorted(W[mask].groupby(['t', 'dec', 'pid'])[col].apply(best3), reverse=True); q = lambda f: v[min(len(v) - 1, int(f * pairs * k))]
+    return [[round(float(a), 2), b] for a, b in [(min(-1, v[-1]), 40), (q(1.6), 60), (q(.99), 67), (q(.6), 74), (q(.3), 82), (q(.1), 90), (q(.03), 95), (q(.004), 99)]]
+fielders = curve(hit & W.main.notna(), 'vb', 8)
+curves = {**{p: fielders for p in FIELD[:8]}, 'DH': curve(hit, 'vd', 3), 'UT': curve(hit & W.ut, 'vb', 1), 'SP': curve(W.sp, 'vp', 3), 'MR': curve(W.mr, 'vp', 2)}
+
+players = []; f2 = lambda x: round(float(x), 2)
+for (pid, t), d in W.sort_values('y').groupby(['pid', 't'], sort=False):
+    lid = back.get(pid, pid); star = lambda y: int((lid, y) in key or (pid, y) in key); line = lambda D, y: D.get((lid, y, t)) or D.get((pid, y, t))
+    h, p = [], []
+    for x in d.to_dict('records'):
+        q = x['n'] / 162
+        if x['pa'] >= 60 * q:
+            at = {c: x[c] for c in FIELD[:8]}; tot = sum(at.values())
+            pos = [c for c in sorted(at, key=at.get, reverse=True) if at[c] >= 20 * q or (tot and at[c] >= .3 * tot and at[c] >= 8 * q)]
+            ex = {'DH': f2(x['vd'])}
+            if x['ut']: ex['UT'] = f2(x['vb'])
+            h.append([int(x['y']), f2(x['vb']), star(x['y']), line(BL, x['y']), pos, ex])
+        if x['sp'] or x['mr']: p.append([int(x['y']), f2(x['vp']), star(x['y']), line(PL, x['y']), [], {'SP' if x['sp'] else 'MR': f2(x['vp'])}])
+    nm = d.name.iloc[-1]
+    if h and max(max(z[1], z[5]['DH']) for z in h) >= .5: players.append([nm, t, None, h])
+    if p and max(z[1] for z in p) >= .3: players.append([nm, t, None, p])
+g26 = {t: (margin[(t, LAST)], int((S[(S.y == LAST) & (S.t == t)].pf > S[(S.y == LAST) & (S.t == t)].pa).sum())) for t in names}
+meta = dict(sport='Baseball', first=FIRST, last=LAST, through=str(g[g.season == LAST].date.max()), names=names,
+            today={t: [round(float(m * .85), 2), w, int(games[(t, LAST)]) - w] for t, (m, w) in g26.items()}, curve=curves,
+            points={**{p: round(float(coef['nine']), 4) for p in FIELD}, 'UT': round(float(coef['nine']) * .6, 4), 'SP': round(float(coef['sp']), 4), 'MR': round(float(coef['mr']), 4)},
+            base={k: f2(v) for k, v in base.items()}, schedule={t: [[int(y), round(float(sum(SOS[(t, y)])), 2)] for y in sorted(q for u, q in SOS if u == t)] for t in names}, fit=dict(seasons=len(J)))
+row = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+out = ROOT / 'app/baseball.json'
+out.write_text('{"meta":' + row(meta) + ',\n"seasons":' + row([[t, int(y)] for t, y in sorted(SOS)]) + ',\n"players":[\n' + ',\n'.join(map(row, players)) + '\n]}\n')
+print(len(players), 'entries', meta['base'], meta['points'], curves['C'], curves['MR'], out.stat().st_size)
